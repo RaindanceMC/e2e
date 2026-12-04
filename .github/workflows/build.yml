@@ -189,6 +189,7 @@ jobs:
           fetch rtp-standalone RainsRandomTeleport
           fetch mannequin-standalone RainsMannequins
           fetch worldgate-standalone RainsWorldGate
+          fetch endcycle-standalone RainsEndCycle
           fetch invsnap-standalone RainsInventorySnapshots
           fetch xpbottle-standalone RainsXPBottles
           fetch sends-standalone RainsSends
