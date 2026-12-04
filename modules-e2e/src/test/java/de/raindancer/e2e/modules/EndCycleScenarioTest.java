@@ -87,9 +87,15 @@ class EndCycleScenarioTest {
 
             assertThat(passes(server, "if items entity Ada container.* minecraft:dragon_egg"))
                     .as("the egg in Ada's inventory is gone").isFalse();
-            String chest = server.console("data get block 3 100 3 Items");
-            assertThat(chest).as("the eggs in the chest and in the shulker box in it are gone")
-                    .doesNotContain("dragon_egg").contains("shulker_box").contains("stone");
+            // Exact paths: the console cuts long NBT short with "...".
+            assertThat(passes(server, "if items block 3 100 3 container.* minecraft:dragon_egg"))
+                    .as("the egg in the chest is gone").isFalse();
+            String box = "data get block 3 100 3 Items[0].components.\"minecraft:container\"";
+            assertThat(server.console("data get block 3 100 3 Items[0].id")).as("the shulker box stays")
+                    .contains("shulker_box");
+            assertThat(server.console(box + "[0].item.id")).as("what else was in the box stays").contains("stone");
+            assertThat(server.console(box + "[1]")).as("the egg in the box is gone").doesNotContain("dragon_egg")
+                    .doesNotContain("item");
             assertThat(inEnd(server, "if block 20 100 20 minecraft:air")).as("a build on the island").isTrue();
             assertThat(inEnd(server, "if block 99 75 0 minecraft:air")).as("next to a gateway").isTrue();
             assertThat(inEnd(server, "if block 96 75 0 minecraft:gold_block")).as("a gateway's frame").isTrue();
