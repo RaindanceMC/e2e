@@ -22,6 +22,10 @@ on:
         description: Which scenarios (a surefire -Dtest pattern; empty for all)
         type: string
         default: ''
+      versions:
+        description: Older plugin versions to play against instead of the newest (e.g. fishing-standalone=0.17.1 pets-standalone=0.20.1)
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -159,6 +163,8 @@ jobs:
         run: mvn --batch-mode --no-transfer-progress -U -T 1C install -DskipTests
 
       - name: Every plugin, from the registry
+        env:
+          PINNED: ${{ inputs.versions }}
         run: |
           set -euo pipefail
           JARS=jars
@@ -168,6 +174,9 @@ jobs:
             artifact="$1"; name="$2"
             meta="https://packages.tstieh.de/releases/de/raindancer/modules/$artifact/maven-metadata.xml"
             version=$(curl -s -u "$REPOSILITE_USERNAME:$REPOSILITE_PASSWORD" "$meta" | grep -oPm1 '(?<=<release>)[^<]+')
+            for pin in ${PINNED:-}; do
+              [[ "${pin%%=*}" == "$artifact" ]] && version="${pin#*=}"
+            done
             mkdir -p "$JARS/$artifact/target"
             curl -sf -u "$REPOSILITE_USERNAME:$REPOSILITE_PASSWORD" -o "$JARS/$artifact/target/$name-$version.jar" \
               "https://packages.tstieh.de/releases/de/raindancer/modules/$artifact/$version/$artifact-$version.jar"
