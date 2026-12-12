@@ -37,6 +37,23 @@ class MinionsScenarioTest {
                 + within + "]").contains("passed");
     }
 
+    /** The UUID of the one entity {@code selector} finds, read from its data. */
+    private static java.util.UUID uuidOf(Server server, String selector) {
+        String said = server.console("data get entity " + selector + " UUID");
+        java.util.regex.Matcher ints = java.util.regex.Pattern.compile("\\[I;\\s*(-?\\d+),\\s*(-?\\d+),\\s*(-?\\d+),\\s*(-?\\d+)\\]")
+                .matcher(said);
+        assertThat(ints.find()).as("a UUID in: " + said).isTrue();
+        long[] part = new long[4];
+        for (int i = 0; i < 4; i++) {
+            part[i] = Long.parseLong(ints.group(i + 1)) & 0xFFFFFFFFL;
+        }
+        return new java.util.UUID(part[0] << 32 | part[1], part[2] << 32 | part[3]);
+    }
+
+    private static String count(Server server, String selector) {
+        return server.console("execute if entity " + selector);
+    }
+
     private static boolean holdsWheat(Server server) {
         return server.console("execute if entity @e[type=item_display,nbt={item:{components:{\"minecraft:item_model\":"
                 + "\"minecraft:wheat\"}}}]").contains("passed");
@@ -182,9 +199,23 @@ class MinionsScenarioTest {
             Await.until(() -> "it is at work (heard " + ada.chatText() + ")", WAIT, () -> said(ada, "is at work"));
             ada.expectNoItem("the placed minion", item -> item.name().contains("Mythic Farmer Minion"));
 
+            // ---- for Bedrock players it also stands there as small armor stands, one per bone, sent to nobody else
+            Await.until("its Bedrock stand-ins stand", WAIT, () -> count(server,
+                    "@e[type=armor_stand,nbt={Small:1b,Invisible:1b,Marker:1b}]").contains("Count: 9"));
+            String head = "@e[type=armor_stand,limit=1,nbt={equipment:{head:{components:{\"minecraft:item_model\":"
+                    + "\"rainsminions:farmer_head\"}}}}]";
+            assertThat(count(server, head)).as("the head stand wears the farmer's head").contains("passed");
+            Await.ticks(20);
+            assertThat(ada.sees(uuidOf(server, head))).as("a Java player is never sent a stand-in").isFalse();
+            assertThat(ada.sees(uuidOf(server, "@e[type=interaction,limit=1,sort=nearest,x=" + (x + 0.5) + ",y=" + y
+                    + ",z=" + (z + 0.5) + "]"))).as("but is sent the minion's hitbox").isTrue();
+            Await.until("a stand-in holds the wheat while it carries it", Duration.ofSeconds(30), () -> count(server,
+                    "@e[type=armor_stand,nbt={equipment:{mainhand:{id:\"minecraft:wheat\"}}}]").contains("passed"));
+
             // ---- both ripe plants are harvested and planted again, one every 10 seconds
             Await.until("the wheat is harvested and replanted", Duration.ofSeconds(45),
                     () -> harvested(server, x + 1, y, z) && harvested(server, x + 2, y, z));
+            assertThat(server.paper.errorsFrom("RainsCore", "RainsMinions")).isEmpty();
 
             // ---- its menu: what it holds into the inventory, then the minion itself
             ada.run("minions");
