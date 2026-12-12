@@ -123,22 +123,21 @@ class FishingMarketScenarioTest {
 
             // mined like a glass block in survival: it breaks, the tank drops as an item; the other stays, on its own
             server.console("gamemode survival Ada");
-            // The bot's one dig packet is the whole break, so the glass must go at the first touch.
-            server.console("effect give Ada haste infinite 20 true");
+            // the near tank: a barrier blocks the line of sight to the far one, and mining needs the tank in view
             var eye = ada.position();
-            double dx = x + 1.5 - eye.getX();
+            double dx = x + 0.5 - eye.getX();
             double dy = y + 0.5 - (eye.getY() + 1.62);
             double dz = z + 0.5 - eye.getZ();
             float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
             float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
             ada.look(yaw, pitch);
             Await.ticks(5);
-            ada.dig(x + 1, y, z);
-            Await.until("the tank breaks", WAIT, () -> server.console("execute if block " + (x + 1) + " " + y + " "
+            ada.dig(x, y, z);
+            Await.until("the tank breaks", WAIT, () -> server.console("execute if block " + x + " " + y + " "
                     + z + " air").contains("passed"));
             Await.until("it dropped as an item", WAIT, () -> server.console("execute if entity @e[type=minecraft:item,"
-                    + "x=" + (x + 1.5) + ",y=" + y + ",z=" + (z + 0.5) + ",distance=..3]").contains("passed"));
-            assertThat(server.console("execute if block " + x + " " + y + " " + z + " barrier")).contains("passed");
+                    + "x=" + (x + 0.5) + ",y=" + y + ",z=" + (z + 0.5) + ",distance=..3]").contains("passed"));
+            assertThat(server.console("execute if block " + (x + 1) + " " + y + " " + z + " barrier")).contains("passed");
         }
     }
 }
