@@ -31,6 +31,124 @@ class MinionsScenarioTest {
                 new AssertionError("no " + button + " in " + bot.window())));
     }
 
+    /** Whether the minion's hitbox, which walks with it, stands within {@code within} of {@code (x, y, z)}. */
+    private static boolean standsAt(Server server, double x, int y, double z, double within) {
+        return server.console("execute if entity @e[type=interaction,x=" + x + ",y=" + y + ",z=" + z + ",distance=.."
+                + within + "]").contains("passed");
+    }
+
+    private static boolean holdsWheat(Server server) {
+        return server.console("execute if entity @e[type=item_display,nbt={item:{components:{\"minecraft:item_model\":"
+                + "\"minecraft:wheat\"}}}]").contains("passed");
+    }
+
+    /**
+     * A mythic minion holds 27 stacks: its storage is filled to one short of that the way an owner would edit it,
+     * {@code /documents export}, change the file, {@code /documents import}, with the server running.
+     */
+    private static void nearlyFull(Server server) throws java.io.IOException {
+        // /documents answers later, off the main thread: the exported file is what tells
+        java.nio.file.Path edit = server.folder().resolve("plugins/RainsCore/edit");
+        java.nio.file.Path file = Await.value("minions.yml is saved and exported", Duration.ofSeconds(90), () -> {
+            server.console("documents export RainsMinions minions.yml");
+            Await.ticks(20);
+            if (!java.nio.file.Files.isDirectory(edit)) {
+                return null;
+            }
+            try (var found = java.nio.file.Files.walk(edit)) {
+                return found.filter(path -> path.getFileName().toString().equals("minions.yml")
+                        && !path.toString().contains("applied")).findFirst().orElse(null);
+            } catch (java.io.IOException notYet) {
+                return null;
+            }
+        });
+        List<String> kept = new java.util.ArrayList<>();
+        boolean inStored = false;
+        for (String line : java.nio.file.Files.readAllLines(file)) {
+            if (line.equals("    stored:")) {
+                inStored = true;
+                continue;
+            }
+            if (inStored && line.startsWith("      ")) {
+                continue;
+            }
+            inStored = false;
+            kept.add(line);
+            if (line.startsWith("    last-worked:")) {
+                kept.add("    stored:");
+                kept.add("      WHEAT_SEEDS: " + (27 * 64 - 1));
+            }
+        }
+        java.nio.file.Files.write(file, kept);
+        server.console("documents import");
+        Await.until("the minions read the edit", Duration.ofSeconds(20), () -> server.paper.logLines(
+                line -> line.contains("minions.yml was edited")).size() > 0);
+    }
+
+    @Test
+    @DisplayName("full, it takes its harvest back out to the field and sulks there; emptied, it walks home and works on")
+    void fullFarmerSulks() throws java.io.IOException {
+        try (Server server = Server.start("minions-sulk", List.of("minions-standalone:RainsMinions-.*"),
+                List.of("Minions is up"))) {
+            Bot ada = server.admin("Ada");
+            var at = ada.position();
+            int x = (int) Math.floor(at.getX()) + 2;
+            int y = (int) Math.floor(at.getY());
+            int z = (int) Math.floor(at.getZ());
+            server.console("fill " + (x - 1) + " " + (y - 1) + " " + (z - 1) + " " + (x + 4) + " " + (y - 1) + " "
+                    + (z + 1) + " stone");
+            server.console("fill " + (x - 1) + " " + y + " " + (z - 1) + " " + (x + 4) + " " + (y + 2) + " "
+                    + (z + 1) + " air");
+            // no chest: what it gets goes into its own storage
+            server.console("give Ada minions:farmer-mythic");
+            ada.expectItem("a mythic farmer", item -> item.name().contains("Mythic Farmer Minion"));
+            ada.hold(ada.hotbarSlotOf(item -> item.name().contains("Mythic Farmer Minion")));
+            ada.forgetChat();
+            ada.useOn(x, y - 1, z);
+            Await.until(() -> "it is at work (heard " + ada.chatText() + ")", WAIT, () -> said(ada, "is at work"));
+
+            // ---- one short of full
+            nearlyFull(server);
+            Bot back = ada;
+            double homeX = x + 0.5;
+            double homeZ = z + 0.5;
+
+            // ---- wheat two and three blocks off: one harvest fills it
+            for (int dx = 2; dx <= 3; dx++) {
+                server.console("setblock " + (x + dx) + " " + (y - 1) + " " + z + " farmland");
+                server.console("setblock " + (x + dx) + " " + y + " " + z + " wheat[age=7]");
+            }
+            Await.until("one plant is harvested", Duration.ofSeconds(30),
+                    () -> harvested(server, x + 2, y, z) || harvested(server, x + 3, y, z));
+
+            // ---- it carries that harvest home first (out at the crop with wheat is the ordinary trip, not sulking)
+            Await.until("it brings the harvest home", Duration.ofSeconds(30),
+                    () -> standsAt(server, homeX, y, homeZ, 0.3) && !holdsWheat(server));
+
+            // ---- full: back out to the field with the wheat in its arms, and it stays there
+            Await.until("it walks back out holding its wheat", Duration.ofSeconds(30),
+                    () -> !standsAt(server, homeX, y, homeZ, 0.8) && holdsWheat(server));
+            Await.ticks(80);
+            assertThat(standsAt(server, homeX, y, homeZ, 0.8)).as("still out sulking").isFalse();
+            assertThat(holdsWheat(server)).as("still holding its wheat").isTrue();
+
+            // ---- emptied: home it goes
+            back.run("minions");
+            back.awaitWindow("Your minions");
+            Await.ticks(10);
+            click(back, "Mythic Farmer Minion");
+            back.awaitWindow("Farmer Minion");
+            Await.ticks(10);
+            back.forgetChat();
+            click(back, "Collect");
+            Await.until(() -> "collected (heard " + back.chatText() + ")", WAIT, () -> said(back, "Collected"));
+            back.closeWindow();
+            Await.until("it walks home and puts its wheat away", Duration.ofSeconds(30),
+                    () -> standsAt(server, homeX, y, homeZ, 0.3) && !holdsWheat(server));
+            assertThat(server.paper.errorsFrom("RainsCore", "RainsMinions")).isEmpty();
+        }
+    }
+
     @Test
     @DisplayName("placed, it harvests and replants ripe wheat; collected and picked up from its menu")
     void farmer() {
