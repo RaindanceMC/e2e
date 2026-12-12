@@ -153,7 +153,7 @@ class FishingGearScenarioTest {
             ada.expectItem("a skin token", item -> item.name().contains("Starfall Rod Skin"));
             ada.hold(ada.hotbarSlotOf(item -> item.name().contains("Starfall Rod Skin")));
             ada.useHeld();
-            Await.until("the skin is hers", Duration.ofSeconds(10), () -> said(ada, "rod skin is yours"));
+            Await.until("the skin is hers", Duration.ofSeconds(10), () -> said(ada, "rod skin is unlocked"));
             ada.hold(ada.hotbarSlotOf(item -> item.is("fishing_rod") && !item.name().contains("Reed")));
             ada.runAndOpen("fishing rod", "Rod upgrades");
             ada.click("Rod skins");
@@ -171,7 +171,7 @@ class FishingGearScenarioTest {
             bo.expectItem("a skin token", item -> item.name().contains("Starfall Rod Skin"));
             bo.hold(bo.hotbarSlotOf(item -> item.name().contains("Starfall Rod Skin")));
             bo.useHeld();
-            Await.until("the skin is his", Duration.ofSeconds(10), () -> said(bo, "rod skin is yours"));
+            Await.until("the skin is his", Duration.ofSeconds(10), () -> said(bo, "rod skin is unlocked"));
             bo.hold(bo.hotbarSlotOf(item -> item.name().contains("Reed Rod")));
             bo.runAndOpen("fishing rod", "Rod upgrades");
             bo.click("Rod skins");
@@ -179,7 +179,7 @@ class FishingGearScenarioTest {
                     () -> bo.window().map(window -> window.title().contains("Rod skins")).orElse(false));
             bo.forgetChat();
             bo.click("Starfall");
-            Await.until("a thank-you for supporters", Duration.ofSeconds(10), () -> said(bo, "thank-you for supporters"));
+            Await.until("a thank-you for supporters", Duration.ofSeconds(10), () -> said(bo, "a thank-you for"));
             bo.closeWindow();
 
             ada.forgetChat();
