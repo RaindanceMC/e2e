@@ -22,6 +22,10 @@ on:
         description: Which scenarios (a surefire -Dtest pattern; empty for all)
         type: string
         default: ''
+      screenshots:
+        description: Play the screenshot scenarios instead (the real client on a virtual display); pick them with tests
+        type: boolean
+        default: false
       versions:
         description: Older plugin versions to play against instead of the newest (e.g. fishing-standalone=0.17.1 pets-standalone=0.20.1)
         type: string
@@ -252,10 +256,23 @@ jobs:
           core=$(mvn -B -q help:evaluate -Dexpression=rainscore.version -DforceStdout)
           mvn -B -ntp dependency:get -Dartifact=de.raindancer:RainsCore:$core
 
+      - name: A virtual display and software OpenGL, for the real client
+        if: inputs.screenshots
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libegl-mesa0 > /dev/null
+
       - name: Play the scenarios
         run: >-
-          mvn --batch-mode --no-transfer-progress -Pe2e test -pl modules-e2e
+          mvn --batch-mode --no-transfer-progress -P${{ inputs.screenshots && 'screenshots' || 'e2e' }} test -pl modules-e2e
           ${{ inputs.tests != '' && format('-Dtest={0} -Dsurefire.failIfNoSpecifiedTests=false', inputs.tests) || '' }}
+
+      - name: Keep the screenshots
+        if: always() && inputs.screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-${{ github.sha }}
+          path: modules-e2e/target/e2e/screenshots/
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Keep the logs
         if: always()
