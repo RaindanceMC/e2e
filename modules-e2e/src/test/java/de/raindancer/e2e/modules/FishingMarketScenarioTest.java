@@ -65,7 +65,7 @@ class FishingMarketScenarioTest {
             ada.run("fishing merchant");
             Await.until("he stands there", WAIT, () -> said(ada, "fishmonger stands here"));
             UUID merchant = fishmonger(server);
-            server.console("tp Ada ~2 ~ ~");
+            server.console("execute as Ada at @s run tp @s ~2 ~ ~");
             Await.until("Ada is shown him", WAIT, () -> ada.sees(merchant));
             ada.interact(merchant);
             Bot.Window counter = ada.awaitWindow("Fishmonger");

@@ -66,7 +66,7 @@ class PetSkillsScenarioTest {
             tom.clickSlot(calling);
             Await.ticks(20);
             assertThat(tom.chat().stream().map(Bot.Line::text).toList())
-                    .as("Hee follows the fighter's calling").anyMatch(line -> line.contains("new calling")
+                    .as("Hee follows the fighter's calling").anyMatch(line -> line.contains("new role")
                             && line.contains("Fighter"));
         }
     }

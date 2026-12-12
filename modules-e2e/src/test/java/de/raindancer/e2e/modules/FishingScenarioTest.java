@@ -64,7 +64,7 @@ class FishingScenarioTest {
             ada.forgetChat();
             ada.useOn(x + 1, y, z);
             Await.until("the campfire turns the fish away", Duration.ofSeconds(10),
-                    () -> ada.chatText().stream().anyMatch(line -> line.contains("cook it into a dish")));
+                    () -> ada.chatText().stream().anyMatch(line -> line.contains("cooked into a dish")));
             ada.expectItem("the Silver Herring still raw in hand", item -> item.name().contains("Silver Herring"));
             server.console("setblock " + (x + 1) + " " + y + " " + z + " air");
 

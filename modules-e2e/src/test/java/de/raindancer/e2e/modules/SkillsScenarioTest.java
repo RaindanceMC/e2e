@@ -2,6 +2,7 @@ package de.raindancer.e2e.modules;
 
 import de.raindancer.e2e.Await;
 import de.raindancer.e2e.Bot;
+import de.raindancer.e2e.ShownDialog;
 import org.cloudburstmc.math.vector.Vector3i;
 import org.geysermc.mcprotocollib.protocol.data.game.entity.object.Direction;
 import org.geysermc.mcprotocollib.protocol.data.game.entity.player.PlayerAction;
@@ -12,6 +13,7 @@ import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.regex.Matcher;
@@ -91,6 +93,17 @@ class SkillsScenarioTest {
                 .map(slot -> String.join(" ", window.top().get(slot).lore()))).orElse("");
     }
 
+    /** /skills is a dialog since Skills 0.16: one button per skill, its level, mastery and points in the tooltip. */
+    private static ShownDialog skillsDialog(Bot bot) {
+        int before = bot.dialogsShown();
+        bot.run("skills");
+        return bot.awaitDialog(before, WAIT);
+    }
+
+    private static String tooltip(ShownDialog dialog, String skill) {
+        return dialog.button(skill).map(ShownDialog.Button::tooltip).orElse("");
+    }
+
     private static boolean shows(Bot bot, String text) {
         return bot.window().flatMap(window -> window.slotNamed(text)).isPresent();
     }
@@ -138,12 +151,12 @@ class SkillsScenarioTest {
             server.console("clear Ada");
 
             // --- /skills lists every skill; Defense's tree, at level 1: one point ---------------------------------------
-            ada.runAndOpen("skills", "Skills");
+            ShownDialog skills = skillsDialog(ada);
             for (String skill : List.of("Defense", "Melee", "Mining", "Farming", "Building", "Exploration")) {
-                assertThat(shows(ada, skill)).as(skill + " in /skills").isTrue();
+                assertThat(skills.button(skill)).as(skill + " in /skills").isPresent();
             }
-            assertThat(lore(ada, "Defense")).contains("Level 1").contains("1 point to spend").contains("Mastery 0 of 3");
-            ada.click("Defense");
+            assertThat(tooltip(skills, "Defense")).contains("Level 1").contains("1 point to spend").contains("Mastery 0 of 3");
+            ada.pressDialogButton("Defense", Map.of());
             ada.awaitWindow("Defense");
             assertThat(lore(ada, "Defense")).contains("Adventurer level 1").contains("Skill points to spend: 1 of 1");
             assertThat(lore(ada, "Hearty Meals")).contains("Needs a node next to it first.");
@@ -254,11 +267,10 @@ class SkillsScenarioTest {
             Await.ticks(10);
             assertThat(lore(ida, "Defender's Mastery")).contains("free").contains("Click to learn");
             ida.click("Defender's Mastery");
-            ida.expectChat("you have mastered a branch of Defense");
+            ida.expectChat("You have mastered a branch of Defense");
             Await.until("one branch mastered", WAIT, () -> lore(ida, "Defense").contains("Mastered: 1 of 3"));
             ida.closeWindow();
-            ida.runAndOpen("skills", "Skills");
-            Await.until("/skills says so too", WAIT, () -> lore(ida, "Defense").contains("Mastery 1 of 3"));
+            assertThat(tooltip(skillsDialog(ida), "Defense")).as("/skills says so too").contains("Mastery 1 of 3");
 
             assertThat(server.paper.errorsFrom("RainsCore", "RainsSkills")).isEmpty();
         }
@@ -271,14 +283,14 @@ class SkillsScenarioTest {
                 List.of(UP))) {
             arena(server);
             Bot fin = server.player("Fin");
-            fin.runAndOpen("skills", "Skills");
-            Await.until("Fishing listed", WAIT, () -> shows(fin, "Fishing"));
-            assertThat(lore(fin, "Fishing")).contains("Mastery 0 of 5");
-            fin.click("Fishing");
+            ShownDialog skills = skillsDialog(fin);
+            assertThat(tooltip(skills, "Fishing")).as("Fishing listed").contains("Mastery 0 of 5");
+            fin.pressDialogButton("Fishing", Map.of());
             fin.awaitWindow("Tidecaller");
             assertThat(lore(fin, "Tidecaller")).contains("Branches mastered: 0 of 5");
+            int before = fin.dialogsShown();
             fin.click("Back");
-            fin.awaitWindow("Skills");
+            fin.awaitDialog(before, WAIT);
 
             assertThat(server.paper.errorsFrom("RainsCore", "RainsSkills", "RainsFishing")).isEmpty();
         }
@@ -475,7 +487,7 @@ class SkillsScenarioTest {
                 UUID weak = mob(server, "zombie", 6.5, 6.5, ",Health:1f");
                 hit(server, dee, weak, 6.5, 6.5);
                 Await.ticks(10);
-                return dee.chatText().stream().anyMatch(line -> line.contains("Loot!"));
+                return dee.chatText().stream().anyMatch(line -> line.contains("Loot:"));
             });
 
             assertThat(server.paper.errorsFrom("RainsCore", "RainsSkills")).isEmpty();
