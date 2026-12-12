@@ -18,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * The four minions at work in the real client, wearing the pack: a farmer in ripe wheat, a harvester at sugar cane, a
  * lumberjack under an oak and a shepherd among sheep, all mythic so they work every ten seconds. An overview, then each
- * one close up in a burst of shots, so a swing and the harvest show:
+ * one close up in a burst of shots, so the walk, the strokes and the carry to the chest show:
  * {@code mvn -o -Pscreenshots test -pl modules-e2e -Dtest=MinionsScreenshotsTest} (in CI: screenshots ✓).
  */
 @Tag("screenshots")
@@ -41,9 +41,9 @@ class MinionsScreenshotsTest {
     void minionsAtWork() throws java.io.IOException {
         try (Server server = Server.start("minions-looks", List.of("minions-standalone:RainsMinions-.*"),
                 List.of("Minions is up"))) {
-            server.console("forceload add -16 -16 48 16");
-            server.console("fill -8 " + (Y - 1) + " -8 40 " + (Y - 1) + " 10 minecraft:grass_block");
-            server.console("fill -8 " + Y + " -8 40 " + (Y + 12) + " 10 minecraft:air");
+            server.console("forceload add -32 -32 64 32");
+            server.console("fill -24 " + (Y - 1) + " -24 56 " + (Y - 1) + " 16 minecraft:grass_block");
+            server.console("fill -24 " + Y + " -24 56 " + (Y + 12) + " 16 minecraft:air");
             server.console("time set 6000");
             server.console("gamerule advance_time false");
             server.console("gamerule spawn_mobs false");
@@ -57,13 +57,13 @@ class MinionsScreenshotsTest {
 
             // ---- the harvester's cane: sand along a water channel, cane three high
             int h = xOf(1);
+            // stone under the sand: the world below is generated, and falling sand drops the cane as items
+            server.console("fill " + (h - 2) + " " + (Y - 2) + " 1 " + (h + 2) + " " + (Y - 2) + " 4 stone");
             server.console("fill " + (h - 2) + " " + (Y - 1) + " 2 " + (h + 2) + " " + (Y - 1) + " 3 sand");
             server.console("fill " + (h - 2) + " " + (Y - 1) + " 2 " + (h + 2) + " " + (Y - 1) + " 2 water");
             server.console("fill " + (h - 2) + " " + Y + " 3 " + (h + 2) + " " + (Y + 2) + " 3 sugar_cane");
 
-            // ---- the lumberjack's oak, grown by the world so its leaves are natural
-            int l = xOf(2);
-            server.console("place feature minecraft:oak " + l + " " + Y + " 3");
+            // ---- the lumberjack's oak grows just before its close-up, or it is felled before anyone looks
 
             // ---- the shepherd's pen: sheep inside a fence, wheat in the chest beside him to breed them
             int s = xOf(3);
@@ -73,44 +73,53 @@ class MinionsScreenshotsTest {
                 server.console("summon sheep " + (s - 1.5 + n) + " " + Y + " 3.5 {Age:0}");
             }
 
-            // ---- Ada places each minion facing the camera's side
-            Bot ada = server.admin("Ada");
+            // ---- Ada and Bo place them facing the camera's side: three slots each by default
+            List<Bot> placers = List.of(server.admin("Ada"), server.admin("Bo"));
             for (int job = 0; job < JOBS.size(); job++) {
                 int x = xOf(job);
+                Bot who = placers.get(job / 3);
                 server.console("setblock " + (x + 1) + " " + Y + " -1 chest");
-                server.console("tp Ada " + (x + 0.5) + " " + Y + " -2.5 0 35");
+                server.console("tp " + who.name() + " " + (x + 0.5) + " " + Y + " -2.5 0 35");
                 Await.ticks(10);
-                server.console("give Ada minions:" + JOBS.get(job) + "-mythic");
+                server.console("give " + who.name() + " minions:" + JOBS.get(job) + "-mythic");
                 String title = "Mythic " + Character.toUpperCase(JOBS.get(job).charAt(0)) + JOBS.get(job).substring(1)
                         + " Minion";
-                ada.expectItem(title, item -> item.name().contains(title));
-                ada.hold(ada.hotbarSlotOf(item -> item.name().contains(title)));
-                ada.forgetChat();
-                ada.useOn(x, Y - 1, -1);
-                Await.until(() -> title + " is at work (heard " + ada.chatText() + ")", Duration.ofSeconds(20),
-                        () -> said(ada, "is at work"));
+                who.expectItem(title, item -> item.name().contains(title));
+                who.hold(who.hotbarSlotOf(item -> item.name().contains(title)));
+                who.forgetChat();
+                who.useOn(x, Y - 1, -1);
+                Await.until(() -> title + " is at work (heard " + who.chatText() + ")", Duration.ofSeconds(20),
+                        () -> said(who, "is at work"));
             }
             server.console("item replace block " + (s + 1) + " " + Y + " -1 container.0 with wheat 32");
             server.console("tp Ada -6 " + Y + " -7");
+            server.console("tp Bo -7 " + Y + " -7");
 
             // ---- the real client looks on
             try (RealClient viewer = RealClient.join(server.paper, "Viewer")) {
                 Path shots = E2e.out().resolve("screenshots");
                 viewer.click(484, 408);
                 Await.ticks(300);
+                viewer.press(java.awt.event.KeyEvent.VK_F1, 60); // no hotbar, no arm in the picture
                 server.console("tp Viewer 15.5 " + (Y + 6) + " -12 0 28");
                 Await.ticks(60);
                 viewer.screenshot(shots.resolve("minions-0-overview.png"));
                 for (int job = 0; job < JOBS.size(); job++) {
                     int x = xOf(job);
-                    server.console("tp Viewer " + (x + 0.5) + " " + (Y + 0.6) + " -4.6 0 12");
-                    Await.ticks(40);
-                    // a shot every second and a half across one work interval, so a swing and its result show
-                    for (int shot = 1; shot <= 8; shot++) {
-                        viewer.screenshot(shots.resolve("minions-" + (job + 1) + "-" + JOBS.get(job) + "-" + shot + ".png"));
-                        Await.ticks(30);
+                    if (job == 1) {
+                        server.console("fill " + (x - 2) + " " + Y + " 3 " + (x + 2) + " " + (Y + 2) + " 3 sugar_cane");
+                    } else if (job == 2) {
+                        server.console("place feature minecraft:oak " + x + " " + Y + " 3");
                     }
-                    server.console("tp Viewer " + (x + 3.6) + " " + (Y + 1.4) + " -3.2 40 22");
+                    server.console("tp Viewer " + (x + 0.5) + " " + (Y + 1) + " -4.6 0 22");
+                    Await.ticks(40);
+                    // a shot every 0.6 s across one work interval: walking out, the strokes, carrying back, the chest
+                    for (int shot = 1; shot <= 16; shot++) {
+                        viewer.screenshot(shots.resolve("minions-" + (job + 1) + "-" + JOBS.get(job) + "-"
+                                + String.format("%02d", shot) + ".png"));
+                        Await.ticks(12);
+                    }
+                    server.console("tp Viewer " + (x - 2.6) + " " + (Y + 1.4) + " -3.2 -40 22");
                     Await.ticks(30);
                     viewer.screenshot(shots.resolve("minions-" + (job + 1) + "-" + JOBS.get(job) + "-side.png"));
                 }
