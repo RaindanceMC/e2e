@@ -1,0 +1,90 @@
+package de.raindancer.e2e.modules;
+
+import de.raindancer.e2e.Await;
+import de.raindancer.e2e.Bot;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+import java.time.Duration;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** A farmer minion on a real server: placed from /give, it harvests ripe wheat, replants it, and hands it over. */
+@Tag("e2e")
+class MinionsScenarioTest {
+
+    private static final Duration WAIT = Duration.ofSeconds(20);
+
+    private static boolean said(Bot bot, String text) {
+        return bot.chatText().stream().anyMatch(line -> line.contains(text));
+    }
+
+    private static boolean harvested(Server server, int x, int y, int z) {
+        return server.console("execute unless block " + x + " " + y + " " + z + " wheat[age=7]").contains("passed")
+                && server.console("execute if block " + x + " " + y + " " + z + " wheat").contains("passed");
+    }
+
+    private static void click(Bot bot, String button) {
+        bot.clickSlot(bot.window().orElseThrow().slotNamed(button).orElseThrow(() ->
+                new AssertionError("no " + button + " in " + bot.window())));
+    }
+
+    @Test
+    @DisplayName("placed, it harvests and replants ripe wheat; collected and picked up from its menu")
+    void farmer() {
+        try (Server server = Server.start("minions", List.of("minions-standalone:RainsMinions-.*"),
+                List.of("Minions is up"))) {
+            Bot ada = server.admin("Ada");
+            var at = ada.position();
+            int x = (int) Math.floor(at.getX()) + 2;
+            int y = (int) Math.floor(at.getY());
+            int z = (int) Math.floor(at.getZ());
+            server.console("fill " + (x - 1) + " " + (y - 1) + " " + (z - 1) + " " + (x + 3) + " " + (y - 1) + " "
+                    + (z + 1) + " stone");
+            server.console("fill " + (x - 1) + " " + y + " " + (z - 1) + " " + (x + 3) + " " + (y + 2) + " "
+                    + (z + 1) + " air");
+            for (int dx = 1; dx <= 2; dx++) {
+                server.console("setblock " + (x + dx) + " " + (y - 1) + " " + z + " farmland");
+                server.console("setblock " + (x + dx) + " " + y + " " + z + " wheat[age=7]");
+            }
+
+            // ---- every job at every tier comes out of /give
+            server.console("give Ada minions:shepherd-epic");
+            ada.expectItem("an epic shepherd", item -> item.name().contains("Epic Shepherd Minion"));
+            server.console("give Ada minions:farmer-mythic");
+            Bot.Item minion = ada.expectItem("a mythic farmer", item -> item.name().contains("Mythic Farmer Minion"));
+            assertThat(minion.lore()).anyMatch(line -> line.contains("every 10 s"));
+
+            // ---- placed on the stone, it stands and starts
+            ada.hold(ada.hotbarSlotOf(item -> item.name().contains("Mythic Farmer Minion")));
+            ada.forgetChat();
+            ada.useOn(x, y - 1, z);
+            Await.until(() -> "it is at work (heard " + ada.chatText() + ")", WAIT, () -> said(ada, "is at work"));
+            ada.expectNoItem("the placed minion", item -> item.name().contains("Mythic Farmer Minion"));
+
+            // ---- both ripe plants are harvested and planted again, one every 10 seconds
+            Await.until("the wheat is harvested and replanted", Duration.ofSeconds(45),
+                    () -> harvested(server, x + 1, y, z) && harvested(server, x + 2, y, z));
+
+            // ---- its menu: what it holds into the inventory, then the minion itself
+            ada.run("minions");
+            ada.awaitWindow("Your minions");
+            Await.ticks(10);
+            click(ada, "Mythic Farmer Minion");
+            ada.awaitWindow("Farmer Minion");
+            Await.ticks(10);
+            ada.forgetChat();
+            click(ada, "Collect");
+            Await.until(() -> "the harvest is collected (heard " + ada.chatText() + ")", WAIT,
+                    () -> said(ada, "Collected"));
+            ada.expectItem("the wheat", item -> item.is("wheat"));
+            Await.ticks(10);
+            ada.forgetChat();
+            click(ada, "Pick up");
+            Await.until("it is picked up", WAIT, () -> said(ada, "Picked up"));
+            ada.expectItem("the minion back", item -> item.name().contains("Mythic Farmer Minion"));
+        }
+    }
+}
