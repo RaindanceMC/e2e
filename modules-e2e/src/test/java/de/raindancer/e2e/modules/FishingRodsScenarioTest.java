@@ -40,12 +40,13 @@ class FishingRodsScenarioTest {
             Await.ticks(20);
             ada.runAndOpen("fishing rods", "Rods");
             ada.forgetChat();
+            int before = ada.dialogsShown();
             ada.click("Reed Rod");
-            ada.awaitWindow("Unlock the Reed");
-            ada.click("Yes, do it");
+            assertThat(ada.awaitDialog(before, Duration.ofSeconds(15)).title()).contains("Unlock the Reed");
+            ada.pressDialogButton("Yes, do it", java.util.Map.of());
             Await.until("the rod is unlocked", Duration.ofSeconds(10), () -> ada.chatText().stream()
-                    .anyMatch(line -> line.contains("Reed Rod") && line.contains("is yours")));
-            Bot.Window rods = ada.window().orElseThrow();
+                    .anyMatch(line -> line.contains("Reed Rod") && line.contains("is unlocked")));
+            Bot.Window rods = ada.awaitWindow("Rods");
             assertThat(rods.slotNamed("Reed Rod").map(slot -> rods.top().get(slot).lore()).orElseThrow())
                     .anyMatch(line -> line.contains("Unlocked"));
             ada.closeWindow();

@@ -195,9 +195,10 @@ class SkillsScenarioTest {
             ada.expectChat("Shut");
 
             // --- shift-click the middle button: Defense unlearnt, every point back -----------------------------------
+            int asked = ada.dialogsShown();
             ada.shiftClickSlot(ada.window().flatMap(window -> window.slotNamed("Defense")).orElseThrow());
-            ada.awaitWindow("Unlearn");
-            ada.click("Yes, do it");
+            assertThat(ada.awaitDialog(asked, WAIT).title()).contains("Unlearn");
+            ada.pressDialogButton("Yes, do it", Map.of());
             ada.expectChat("Defense is unlearnt");
             Await.until("Toughness's heart is gone again", WAIT, () -> maxHealth(server, "Ada") == 20.0);
             Await.until("every point back", WAIT, () -> {
