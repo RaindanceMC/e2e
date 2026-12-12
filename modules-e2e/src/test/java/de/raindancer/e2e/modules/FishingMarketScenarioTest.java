@@ -123,6 +123,8 @@ class FishingMarketScenarioTest {
 
             // mined like a glass block in survival: it breaks, the tank drops as an item; the other stays, on its own
             server.console("gamemode survival Ada");
+            // The bot's one dig packet is the whole break, so the glass must go at the first touch.
+            server.console("effect give Ada haste infinite 20 true");
             var eye = ada.position();
             double dx = x + 1.5 - eye.getX();
             double dy = y + 0.5 - (eye.getY() + 1.62);
