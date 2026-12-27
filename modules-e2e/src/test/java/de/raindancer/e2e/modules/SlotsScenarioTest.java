@@ -55,13 +55,11 @@ class SlotsScenarioTest {
             set(server, "homes.slot-buying", "true");
             set(server, "homes.slot-price", "100");
             bo.forgetChat();
+            int dialogs = bo.dialogsShown();
             bo.run("sethome b");
             expect(bo, "Bo is offered a slot at his limit", "Another slot costs ⛃100");
-            bo.awaitWindow("Buy a home slot?");
-            int yes = Await.value("the Yes button", WAIT, () -> bo.window().flatMap(window -> window.top().entrySet()
-                    .stream().filter(entry -> entry.getValue().name().contains("Yes"))
-                    .map(java.util.Map.Entry::getKey).findFirst()).orElse(null));
-            bo.clickSlot(yes);
+            assertThat(bo.awaitDialog(dialogs, WAIT).title()).contains("Buy a home slot?");
+            bo.pressDialogButton("Yes, do it", java.util.Map.of());
             expect(bo, "the slot is bought", "Bought an extra home slot");
             bo.forgetChat();
             bo.run("balance");

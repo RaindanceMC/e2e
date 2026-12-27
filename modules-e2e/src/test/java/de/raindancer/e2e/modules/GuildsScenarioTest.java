@@ -96,7 +96,7 @@ class GuildsScenarioTest {
             Await.until("taken out", WAIT, () -> told(ada, "out of the guild bank"));
             bo.forgetChat();
             bo.run("guild withdraw 1");
-            Await.until("a recruit is refused", WAIT, () -> told(bo, "Your rank cannot do that"));
+            Await.until("a recruit is refused", WAIT, () -> told(bo, "Your rank does not allow that"));
             ada.forgetChat();
             ada.run("guild withdraw 9999");
             Await.until("not more than is there", WAIT, () -> told(ada, "does not hold that much"));
@@ -108,7 +108,7 @@ class GuildsScenarioTest {
             Await.until("and told so", WAIT, () -> told(cy, "paid you"));
             bo.forgetChat();
             bo.run("guild pay Cy 1");
-            Await.until("a recruit may not pay", WAIT, () -> told(bo, "Your rank cannot do that"));
+            Await.until("a recruit may not pay", WAIT, () -> told(bo, "Your rank does not allow that"));
 
             // ---- ranks: the leader promotes, the recruit cannot kick
             ada.forgetChat();
@@ -116,7 +116,7 @@ class GuildsScenarioTest {
             Await.until("promoted", WAIT, () -> told(ada, "Bo is Member now"));
             bo.forgetChat();
             bo.run("guild kick Ada");
-            Await.until("refused", WAIT, () -> told(bo, "Your rank cannot do that"));
+            Await.until("refused", WAIT, () -> told(bo, "Your rank does not allow that"));
 
             // ---- daily limits: the rank's, then Bo's own above it; /guild bank available, pay in, pay out, the take-out page
             server.console("eco give Ada 3000");
@@ -152,14 +152,16 @@ class GuildsScenarioTest {
             Await.until("nothing left today", WAIT, () -> told(bo, "nothing you may take out"));
 
             // ---- the menu opens on the guild's page and goes to members
+            int dialogs = ada.dialogsShown();
             ada.run("guild");
-            ada.awaitWindow("The Elves");
-            ada.click("Members");
+            assertThat(ada.awaitDialog(dialogs, WAIT).title()).contains("The Elves");
+            ada.pressDialogButton("Members", java.util.Map.of());
             ada.awaitWindow("Members");
             ada.closeWindow();
+            dialogs = ada.dialogsShown();
             ada.run("guild");
-            ada.awaitWindow("The Elves");
-            ada.click("Log");
+            assertThat(ada.awaitDialog(dialogs, WAIT).title()).contains("The Elves");
+            ada.pressDialogButton("Log", java.util.Map.of());
             ada.awaitWindow("Log");
             Await.until("the log is read from guilds.db and shown", WAIT,
                     () -> ada.window().flatMap(window -> window.slotNamed("Founded")).isPresent());
@@ -197,8 +199,15 @@ class GuildsScenarioTest {
             Await.until("the guild levels up", WAIT, () -> told(ada, "reached level"));
             ada.run("guild perks");
             ada.awaitWindow("Perks");
-            ada.click("Guild vault");
-            Await.until("the vault perk is bought", WAIT, () -> told(ada, "bought Guild vault"));
+            ada.click("The Hall");
+            ada.awaitWindow("The Hall");
+            ada.click("Recruiter");
+            Await.until("the node before the vault is taken", WAIT, () -> told(ada, "took Recruiter"));
+            Await.until("the vault node opens up", WAIT, () -> ada.window().flatMap(window -> window.slotNamed("Guild Vault")
+                    .map(slot -> window.top().get(slot))).map(item -> item.lore().stream()
+                    .anyMatch(line -> line.contains("Click to take"))).orElse(false));
+            ada.click("Guild Vault");
+            Await.until("the vault is taken", WAIT, () -> told(ada, "took Guild Vault"));
             ada.closeWindow();
             server.console("item replace entity Ada hotbar.0 with minecraft:diamond 5");
             Await.ticks(5);
