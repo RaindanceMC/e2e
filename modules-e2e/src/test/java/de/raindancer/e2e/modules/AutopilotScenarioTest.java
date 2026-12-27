@@ -125,11 +125,11 @@ class AutopilotScenarioTest {
             glide(server, eater, "Eater", 10.5);
             eater.hold(0).useHeld();
             Await.ticks(10);
-            assertThat(eater.actionBars()).as("no boost while eating").noneMatch(line -> line.contains("Boost!"));
+            assertThat(eater.actionBars()).as("no boost while eating").noneMatch(line -> line.contains("charges left"));
             eater.releaseUse();
             eater.hold(1).useHeld();
             Await.until("a block in hand still boosts", Duration.ofSeconds(3),
-                    () -> eater.actionBars().stream().anyMatch(line -> line.contains("Boost!")));
+                    () -> eater.actionBars().stream().anyMatch(line -> line.contains("charges left")));
         }
     }
 }
