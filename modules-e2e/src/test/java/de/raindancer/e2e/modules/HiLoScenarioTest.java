@@ -25,8 +25,19 @@ class HiLoScenarioTest {
         return bot.window().flatMap(window -> window.slotNamed("Higher").or(() -> window.slotNamed("Lower"))).isPresent();
     }
 
+    private static int chance(Bot bot, String button) {
+        return bot.window().flatMap(window -> window.slotNamed(button).map(slot -> window.top().get(slot)))
+                .flatMap(item -> item.lore().stream().filter(line -> line.contains("Chance ")).findFirst())
+                .map(line -> Integer.parseInt(line.replaceAll("\\D", ""))).orElse(0);
+    }
+
+    /** The likelier side: on a king "Higher" is shown, but can never be clicked. */
     private static void guess(Bot bot) {
-        bot.click(bot.window().orElseThrow().slotNamed("Higher").isPresent() ? "Higher" : "Lower");
+        bot.click(chance(bot, "Higher") >= chance(bot, "Lower") ? "Higher" : "Lower");
+    }
+
+    private static boolean settled(Bot bot) {
+        return said(bot, "Cashed out on the") || said(bot, "Wrong guess");
     }
 
     @Test
@@ -64,8 +75,9 @@ class HiLoScenarioTest {
                     ada.click("Start");
                     Await.until("a card shows", WAIT, () -> cardShowing(ada));
                 }
+                Await.ticks(10);
                 guess(ada);
-                Await.until("the guess is settled", WAIT, () -> said(ada, "Cashed out on the") || said(ada, "Wrong guess"));
+                Await.until("the guess is settled", WAIT, () -> settled(ada));
                 paid = said(ada, "Cashed out on the");
                 Await.ticks(30);
             }
