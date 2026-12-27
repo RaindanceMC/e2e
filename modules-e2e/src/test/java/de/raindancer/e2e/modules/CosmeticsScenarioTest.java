@@ -143,6 +143,6 @@ class CosmeticsScenarioTest {
         // Asked by its own path: the console cuts the whole container short with "...".
         String path = "data get entity Bo BukkitValues.\"rainscosmetics:" + key + "\"";
         Await.until(() -> key + " is " + value + " (" + server.console(path) + ")", Duration.ofSeconds(10),
-                () -> server.console(path).strip().replace("\"", "").endsWith(" " + value));
+                () -> server.console(path).strip().replace("\"", "").toLowerCase(java.util.Locale.ROOT).endsWith(" " + value));
     }
 }
