@@ -39,6 +39,22 @@ class ApmScenarioTest {
         Await.ticks(10);
     }
 
+    /** Clicks, and again when the harness loses a click into a fresh window. */
+    private static void click(Bot bot, String button, String waitingFor, java.util.function.BooleanSupplier done) {
+        for (int attempt = 0; attempt < 3 && !done.getAsBoolean(); attempt++) {
+            if (bot.window().flatMap(window -> window.slotNamed(button)).isPresent()) {
+                bot.click(button);
+            }
+            Await.ticks(40);
+        }
+        Await.until(() -> waitingFor + " (heard " + bot.chatText() + ", sees " + bot.window() + ")", WAIT, done::getAsBoolean);
+        Await.ticks(10);
+    }
+
+    private static boolean sees(Bot bot, String button) {
+        return bot.window().flatMap(window -> window.slotNamed(button)).isPresent();
+    }
+
     private static String lore(Bot bot, String button) {
         return bot.window().flatMap(window -> window.slotNamed(button).map(slot -> window.top().get(slot)))
                 .map(item -> String.join(" | ", item.lore())).orElse("(no " + button + " in " + bot.window() + ")");
@@ -87,8 +103,7 @@ class ApmScenarioTest {
             // ---- the main menu, and a search typed into chat that nobody else reads
             open(op, "apm", "Plugin Manager");
             System.out.println("MAIN " + op.window().orElseThrow().top());
-            op.click("Search for plugins");
-            Await.until(() -> "asked for a term (heard " + op.chatText() + ")", WAIT, () -> said(op, "a search term"));
+            click(op, "Search for plugins", "asked for a term", () -> said(op, "a search term"));
             guest.forgetChat();
             op.say("minimotd");
             shown(op, "results for", WEB);
@@ -106,9 +121,7 @@ class ApmScenarioTest {
             open(op, "apm config Chunky", "Chunky");
             System.out.println("CONFIGS " + op.window().orElseThrow().top());
             String before = text(server, "plugins/Chunky/config.yml");
-            op.click("config.yml");
-            Await.until("the values are shown", WAIT, () -> op.window().flatMap(w -> w.slotNamed("continue-on-restart")).isPresent());
-            Await.ticks(10);
+            click(op, "config.yml", "the values are shown", () -> sees(op, "continue-on-restart"));
             op.click("continue-on-restart");
             Await.until(() -> "the value is written (" + text(server, "plugins/Chunky/config.yml") + ")", WAIT,
                     () -> text(server, "plugins/Chunky/config.yml").contains("continue-on-restart: true"));
@@ -120,8 +133,7 @@ class ApmScenarioTest {
             // ---- everything at once: asked first, one report, the old version and the new
             open(op, "apm", "Plugin Manager");
             op.forgetChat();
-            op.click("Update everything");
-            shown(op, "confirm", WAIT);
+            click(op, "Update everything", "asked first", () -> sees(op, "Yes, do it"));
             op.click("Yes, do it");
             shown(op, "update report", WEB);
             System.out.println("REPORT " + op.chatText() + " / " + op.window().orElseThrow().top());
@@ -142,29 +154,25 @@ class ApmScenarioTest {
 
             // ---- parked and brought back
             open(op, "apm info Chunky", "Chunky");
-            op.click("Disable permanently");
-            shown(op, "confirm", WAIT);
+            click(op, "Disable permanently", "asked first", () -> sees(op, "Yes, do it"));
             op.click("Yes, do it");
             shown(op, "Chunky", WAIT);
             assertThat(jars(server)).anyMatch(name -> name.contains("Chunky") && name.endsWith(".apm-disabled"));
             op.forgetChat();
-            op.click("Enable");
-            Await.until(() -> "it is back (heard " + op.chatText() + ")", WAIT, () -> said(op, "un-parked"));
+            click(op, "Enable", "it is back", () -> said(op, "un-parked"));
             System.out.println("ENABLE " + op.chatText());
             assertThat(jars(server)).noneMatch(name -> name.endsWith(".apm-disabled"));
             op.closeWindow();
 
             // ---- uninstalled: the settings stay; purged: they go, asked twice
             open(op, "apm info MiniMOTD", "MiniMOTD");
-            op.click("Uninstall");
-            shown(op, "confirm", WAIT);
+            click(op, "Uninstall", "asked first", () -> sees(op, "Yes, do it"));
             op.click("Yes, do it");
             shown(op, "Plugin Manager", WAIT);
             assertThat(jars(server)).noneMatch(name -> name.toLowerCase().contains("minimotd"));
             assertThat(server.folder().resolve("plugins/MiniMOTD")).isDirectory();
             open(op, "apm info Chunky", "Chunky");
-            op.click("Purge");
-            shown(op, "confirm", WAIT);
+            click(op, "Purge", "asked first", () -> sees(op, "Yes, do it"));
             op.click("Yes, do it");
             Await.until("asked a second time", WAIT, () -> op.window().flatMap(w -> w.slotNamed("Last chance")).isPresent());
             Await.ticks(10);
