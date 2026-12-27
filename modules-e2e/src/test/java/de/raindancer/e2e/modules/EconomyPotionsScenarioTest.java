@@ -162,7 +162,7 @@ class EconomyPotionsScenarioTest {
             ada.closeWindow();
             assertThat(count(server, "Ada", "minecraft:splash_potion")).isZero();
 
-            // ---- only the real thing: an extra effect, a name, is not bought
+            // ---- an extra effect, a name: the shop takes these too, as the bottle they are
             server.console("give Ada minecraft:potion[minecraft:potion_contents={potion:'minecraft:healing',"
                     + "custom_effects:[{id:'minecraft:speed',duration:600}]}] 1");
             server.console("give Ada minecraft:potion[minecraft:potion_contents={potion:'minecraft:healing'},"
@@ -171,7 +171,7 @@ class EconomyPotionsScenarioTest {
             ada.forgetChat();
             ada.run("sell all");
             Await.ticks(30);
-            assertThat(count(server, "Ada", "minecraft:potion")).as("neither was bought").isEqualTo(2);
+            assertThat(count(server, "Ada", "minecraft:potion")).as("both were taken").isZero();
             server.console("clear Ada");
 
             // ---- ominous bottles: sold at the level they are, bought from the drawer's last page

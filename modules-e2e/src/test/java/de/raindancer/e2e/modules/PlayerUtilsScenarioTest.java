@@ -32,7 +32,7 @@ class PlayerUtilsScenarioTest {
 
             ada.runAndExpect("damage Bobby_the_Brave 3", "lost 3 heart");
             Await.until("Bo is hurt", Duration.ofSeconds(5), () -> bo.health() <= 14.01f);
-            ada.runAndExpect("heal Bobby_the_Brave", "patched up");
+            ada.runAndExpect("heal Bobby_the_Brave", "was healed");
             Await.until("Bo is healed", Duration.ofSeconds(5), () -> bo.health() >= 19.99f);
 
             // Given flight survives the game taking it away on a gamemode change.

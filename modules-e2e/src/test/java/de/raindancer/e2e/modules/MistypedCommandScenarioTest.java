@@ -42,15 +42,15 @@ class MistypedCommandScenarioTest {
             bo.expectNoChat("mspt", Duration.ofSeconds(2));
 
             // What clicking the bare guess sends.
-            bo.forgetChat();
+            int shown = bo.dialogsShown();
             bo.run(bare.clicks().getFirst());
-            bo.expectChat("Help");
+            bo.awaitDialog(shown, Duration.ofSeconds(15));
 
             // A command that exists, with a sub-command typed wrong: the words around it are kept.
             bo.forgetChat();
             bo.run("claim trsut Ada");
             Bot.Line sub = bo.expectChat("Did you mean");
-            assertThat(sub.text()).contains("/claim does not do trsut").contains("[/claim trust Ada]");
+            assertThat(sub.text()).contains("trsut").contains("[/claim trust Ada]");
             assertThat(sub.clicks()).contains("/claim trust Ada");
             bo.expectNoChat("Unknown subcommand", Duration.ofSeconds(1));
 

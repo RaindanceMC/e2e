@@ -38,8 +38,10 @@ class EconomyLevelsScenarioTest {
             ada.closeWindow();
             ada.run("shop");
             ada.awaitWindow("Shop");
+            Await.ticks(10);
             ada.click("Experience");
             ada.awaitWindow("Experience");
+            Await.ticks(10);
             ada.click("Buy 1 level(s)");
             Await.until("one bought back", WAIT, () -> said(ada, "You bought 1 level(s)") && said(ada, "level 30 now"));
             ada.closeWindow();

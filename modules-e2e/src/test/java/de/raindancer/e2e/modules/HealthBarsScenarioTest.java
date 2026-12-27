@@ -95,7 +95,7 @@ class HealthBarsScenarioTest {
             // --- a mob gets one once it is hit ---------------------------------------------------------------
             server.console("summon minecraft:zombie 3.5 64 4.5 {NoAI:1b,PersistenceRequired:1b}");
             Await.ticks(10);
-            server.console("damage @e[type=minecraft:zombie,limit=1] 4");
+            server.console("damage @e[type=minecraft:zombie,limit=1] 4 minecraft:player_attack by Ada");
             UUID zombie = display(server, "positioned 3.5 64 4.5", "❤");
             Await.until("Ada sees the zombie's health", WAIT, () -> ada.sees(zombie));
 

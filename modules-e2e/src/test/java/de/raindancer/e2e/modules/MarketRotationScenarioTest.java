@@ -88,7 +88,7 @@ class MarketRotationScenarioTest {
             server.console("execute in minecraft:market run tp Ada 88.5 65 23.5 135 20");
             Await.ticks(20);
             ShopsScenarioTest.writeSign(ada, 87, 65, 21, "[market]", "10", "", "Gems");
-            ada.expectChat("is open for business");
+            ada.expectChat("is open. The sign shows");
 
             // ── no mob comes into being there, not even from an egg on one's own plot ───────────────────────────
             server.console("give Ada minecraft:zombie_spawn_egg 1");

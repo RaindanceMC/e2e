@@ -164,7 +164,7 @@ class ScreensScenarioTest {
             Await.until("Bo takes his nearest down", WAIT, () -> said(bo, "is gone"));
             ada.forgetChat();
             ada.run("screen list");
-            Await.until("staff see every screen, his too", WAIT, () -> said(ada, "— Bo"));
+            Await.until("staff see every screen, his too", WAIT, () -> said(ada, "by Bo"));
 
             assertThat(server.paper.errorsFrom("RainsCore", "RainsEconomy")).isEmpty();
         }

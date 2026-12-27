@@ -59,7 +59,7 @@ class EconomyMarketScenarioTest {
             Await.ticks(10);
             ada.forgetChat();
             ada.run("sell hand");
-            Await.until("nobody is buying it", WAIT, () -> said(ada, "Nobody is buying Cobblestone right now"));
+            Await.until(() -> "nobody is buying it (Ada heard " + ada.chatText() + ")", WAIT, () -> said(ada, "Nobody is buying Cobblestone right now"));
             assertThat(balance(ada)).as("not a coin for it").isEqualTo(afterFlood);
 
             server.console("clear Ada");

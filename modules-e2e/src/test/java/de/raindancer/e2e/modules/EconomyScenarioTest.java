@@ -686,7 +686,7 @@ class EconomyScenarioTest {
             Await.until("Bo joins the server's", WAIT, () -> said(bo, "You joined giveaway #5"));
             bo.run("giveaway join 5");
             Await.until("but only once", WAIT, () -> said(bo, "in giveaway #5 already"));
-            Await.until("the drumroll", Duration.ofSeconds(90), () -> said(ada, "The draw for"));
+            Await.until("the drumroll", Duration.ofSeconds(90), () -> said(ada, "Drawing"));
             Await.until("and the winner", WAIT, () -> said(ada, "[Raffle #1]") && said(ada, " wins "));
             Await.until("the winner has the apples", WAIT, () -> ada.carrying(item -> item.is("golden_apple")).isPresent()
                     || cy.carrying(item -> item.is("golden_apple")).isPresent());

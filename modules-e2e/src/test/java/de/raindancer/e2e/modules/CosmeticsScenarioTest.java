@@ -140,9 +140,9 @@ class CosmeticsScenarioTest {
     }
 
     private static void awaitChoice(Server server, String key, String value) {
-        java.util.regex.Pattern stored = java.util.regex.Pattern.compile(
-                "\"rainscosmetics:" + java.util.regex.Pattern.quote(key) + "\"\\s*:\\s*\"" + java.util.regex.Pattern.quote(value) + "\"");
+        // Asked by its own path: the console cuts the whole container short with "...".
         Await.until(() -> key + " is " + value + " (" + choice(server) + ")", Duration.ofSeconds(10),
-                () -> stored.matcher(choice(server)).find());
+                () -> server.console("data get entity Bo BukkitValues.\"rainscosmetics:" + key + "\"")
+                        .contains("\"" + value + "\""));
     }
 }

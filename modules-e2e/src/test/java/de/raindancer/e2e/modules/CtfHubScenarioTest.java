@@ -39,7 +39,7 @@ class CtfHubScenarioTest {
             Path hub = server.paper.folder().resolve("plugins/RainsCaptureTheFlag/hub/hub.schem");
             Files.write(hub, platform(21, 21));
             server.paper.console("ctf admin hub build");
-            server.paper.awaitLog("The hub is built", WAIT);
+            Await.until("the hub is built", WAIT, () -> server.paper.console("ctf admin hub").contains("The hub is built"));
 
             Bot alice = server.player("alice");
             Await.until("alice is in the hub", WAIT, () -> alice.world().contains("ctf_hub"));

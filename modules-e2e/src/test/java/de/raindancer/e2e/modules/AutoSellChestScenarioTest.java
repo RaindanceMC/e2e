@@ -142,13 +142,13 @@ class AutoSellChestScenarioTest {
             Await.until("the cobblestone is gone", WAIT, () -> count(server, "minecraft:cobblestone") == 0);
             Await.until("and paid", WAIT, () -> balance(tester) > before);
 
-            // --- a plugin's own item is not sold: it comes back --------------------------------------------
+            // --- a plugin's own item is sold too, for its material --------------------------------------------
             server.console("eco wand Tester");
             Await.until("the wand is carried", WAIT, () -> tester.carrying(item -> item.name().contains("Sell Wand")).isPresent());
             int wandSlot = tester.hotbarSlotOf(item -> item.name().contains("Sell Wand"));
             tester.shiftClickSlot(window.size() + 27 + wandSlot);
             Await.ticks(20);
-            assertThat(count(server, "minecraft:blaze_rod")).as("handed back: " + server.console("data get entity Tester Inventory")).isEqualTo(1);
+            assertThat(count(server, "minecraft:blaze_rod")).as("sold: " + server.console("data get entity Tester Inventory")).isZero();
             tester.closeWindow();
 
             // --- a hopper's iron is sold as it comes in ------------------------------------------------------

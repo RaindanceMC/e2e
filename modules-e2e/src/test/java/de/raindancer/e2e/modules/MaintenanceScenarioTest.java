@@ -61,7 +61,7 @@ class MaintenanceScenarioTest {
             ada.runAndExpect("maintenance on update 3", "sent off in 60 s");
             bo.expectChat("[Server] Restart in 60 seconds for an update!");
             assertThat(server.paper.bot("Eve").joinRefused())
-                    .contains("Hey you! We're updating the server and expect to be back in about 3 minutes. Please try again then!");
+                    .contains("We'll be back in about 3 minutes. Join again then!");
             ada.runAndExpect("maintenance off", "Maintenance mode is off");
 
             bo.answer(() -> bo.run("maintenance on"),
