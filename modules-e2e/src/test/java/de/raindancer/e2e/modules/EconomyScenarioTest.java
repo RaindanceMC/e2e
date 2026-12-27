@@ -612,7 +612,7 @@ class EconomyScenarioTest {
             assertThat(ada.window().orElseThrow().top().values()).as("the item, live in the window")
                     .anyMatch(item -> item.is("diamond") && item.amount() == 3);
             ada.closeWindow();
-            Await.until("sold", Duration.ofSeconds(60), () -> said(ada, "SOLD!") && said(ada, "Cy wins"));
+            Await.until("sold", Duration.ofSeconds(60), () -> said(ada, "SOLD Cy wins"));
             assertThat(ada.chatText()).as("the countdown is on the boss bar only, not in chat")
                     .noneMatch(line -> line.contains("s left"));
             Await.until("Cy has the diamonds", WAIT, () -> cy.carrying(item -> item.is("diamond") && item.amount() == 3)

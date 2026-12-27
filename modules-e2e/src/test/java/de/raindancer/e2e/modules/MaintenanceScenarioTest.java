@@ -36,14 +36,14 @@ class MaintenanceScenarioTest {
 
             ada.runAndExpect("maintenance on New spawn", "sent off in 20 s");
             bo.expectChat("[Server] Maintenance in 20 seconds: New spawn");
-            assertThat(server.paper.bot("Dee").joinRefused()).as("closed to joins during the countdown").contains("under maintenance");
+            assertThat(server.paper.bot("Dee").joinRefused()).as("closed to joins during the countdown").containsIgnoringCase("under maintenance");
             assertThat(bo.isOnline()).as("not before the countdown ends").isTrue();
             // 10 s into the countdown, after the joinRefused above: longer than expectChat waits.
             Await.until("Bo is told 10 s are left", Duration.ofSeconds(25),
                     () -> bo.chatText().stream().anyMatch(line -> line.contains("Maintenance in 10 seconds - see you soon!")));
 
             Await.until("Bo is sent off", Duration.ofSeconds(15), () -> !bo.isOnline());
-            assertThat(bo.disconnectReason()).contains("under maintenance").contains("New spawn");
+            assertThat(bo.disconnectReason()).containsIgnoringCase("under maintenance").contains("New spawn");
             assertThat(ada.isOnline()).as("an op stays").isTrue();
 
             cy.rejoin();

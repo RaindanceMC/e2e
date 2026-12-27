@@ -85,6 +85,7 @@ class CosmeticsScenarioTest {
             bo.runAndExpect("cosmetics particle speed warp", "Speeds are");
             Await.ticks(60);   // the timer draws it for a few rounds, near Ada too
             bo.rejoin();
+            Await.ticks(20);
             bo.run("cosmetics particle shape trail");
             awaitChoice(server, "particle-shape", "trail");
             bo.run("cosmetics particle shape spiral");

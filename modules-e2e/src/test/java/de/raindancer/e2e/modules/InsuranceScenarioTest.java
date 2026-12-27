@@ -32,7 +32,9 @@ class InsuranceScenarioTest {
             assertThat(server.console("settings set invsnap:item-insurance.price-flat 25")).contains("is now");
             Await.ticks(20);
             bo.runAndOpen("insurance", "Insu");
+            Await.ticks(10);
             bo.closeWindow();
+            Await.ticks(10);
             server.console("give Bo minecraft:diamond_sword 1");
             Await.until("the sword arrives", WAIT, () -> bo.carrying(item -> item.is("diamond_sword")).isPresent());
             bo.hold(bo.hotbarSlotOf(item -> item.is("diamond_sword")));

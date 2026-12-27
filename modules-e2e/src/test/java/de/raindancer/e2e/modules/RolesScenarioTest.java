@@ -89,7 +89,7 @@ class RolesScenarioTest {
             bo.run("shop cooked_beef");
             bo.awaitWindow("Cooked Beef");
             // A new cook has 40% of the full 15%: 6%, on a line of its own under the trend.
-            Await.until("the item says the cook's discount", WAIT, () -> lore(bo, "Cooked Beef", "Cook discount: 6%"));
+            Await.until("the item says the cook's discount", WAIT, () -> lore(bo, "Cooked Beef", "Cook: 6% off"));
             String line = bo.window().flatMap(window -> window.slotNamed("Buy 16").map(slot -> window.top().get(slot)))
                     .orElseThrow().lore().stream().filter(text -> text.contains("For")).findFirst().orElseThrow();
             Matcher amounts = Pattern.compile("⛃([0-9,]+)").matcher(line);

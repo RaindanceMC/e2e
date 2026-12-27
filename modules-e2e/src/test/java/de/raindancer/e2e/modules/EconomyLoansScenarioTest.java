@@ -101,7 +101,7 @@ class EconomyLoansScenarioTest {
             bo.forgetChat();
             bo.useOn(x, y, z);
             Await.until(() -> "the spawner refuses it (Bo heard " + bo.chatText() + ")", WAIT,
-                    () -> said(bo, "don't set spawners"));
+                    () -> said(bo, "cannot be used on spawners"));
             assertThat(server.console("data get block " + x + " " + y + " " + z + " SpawnData"))
                     .as("the spawner holds no pig").doesNotContain("pig");
             assertThat(bo.carrying(item -> item.is("pig_spawn_egg"))).as("and the egg is not used up").isPresent();

@@ -30,7 +30,7 @@ class FunScenarioTest {
             Await.until("Bo roasts Cy in chat", Duration.ofSeconds(10),
                     () -> server.paper.logLines(line -> line.contains("<Bo> ") && line.contains("Cy")).size() == 1);
 
-            bo.runAndExpect("joke", "to recover first");
+            bo.runAndExpect("joke", "You can do that again in");
 
             assertThat(server.console("settings set fun-cooldown-seconds 0")).contains("is now");
             bo.run("joke");

@@ -23,7 +23,7 @@ class MistypedCommandScenarioTest {
 
             bo.run("hlep");
             Bot.Line bare = bo.expectChat("Did you mean");
-            assertThat(bare.text()).contains("/hlep is not a thing here").contains("[/help]");
+            assertThat(bare.text()).contains("There is no command /hlep").contains("[/help]");
             assertThat(bare.clicks()).contains("/help");
 
             bo.forgetChat();

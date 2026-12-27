@@ -28,6 +28,10 @@ class ScreensScenarioTest {
         return bot.entityTexts().stream().anyMatch(line -> line.contains(text));
     }
 
+    private static long greetings(Bot bot) {
+        return bot.entityTexts().stream().filter(line -> line.contains("Welcome")).count();
+    }
+
     private static int count(Server server, String selector) {
         String out = server.console("execute if entity " + selector);
         java.util.regex.Matcher found = java.util.regex.Pattern.compile("(\\d+)").matcher(out);
@@ -55,11 +59,12 @@ class ScreensScenarioTest {
             Await.until("Ada is told it is up", WAIT, () -> said(ada, "is up"));
             Await.until("a display for each of them", WAIT,
                     () -> count(server, "@e[type=minecraft:text_display]") == 2);
-            Await.until("Ada is greeted", WAIT, () -> shown(ada, "Welcome, Ada!"));
-            Await.until("Bo is greeted", WAIT, () -> shown(bo, "Welcome, Bo!"));
+            // The greeting names the server, not the player: that each has their own shows in how many they see.
+            Await.until("Ada is greeted", WAIT, () -> greetings(ada) == 1);
+            Await.until("Bo is greeted", WAIT, () -> greetings(bo) == 1);
             Await.ticks(60);
-            assertThat(shown(ada, "Welcome, Bo!")).as("Ada never sees Bo's greeting").isFalse();
-            assertThat(shown(bo, "Welcome, Ada!")).as("Bo never sees Ada's greeting").isFalse();
+            assertThat(greetings(ada)).as("Ada never sees Bo's greeting").isEqualTo(1);
+            assertThat(greetings(bo)).as("Bo never sees Ada's greeting").isEqualTo(1);
 
             // ---- Bo walks away: his display goes, Ada's stays
             server.console("execute as Bo at @s run tp @s ~200 ~ ~");

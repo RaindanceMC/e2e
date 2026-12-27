@@ -25,10 +25,10 @@ class PollScenarioTest {
             ada.closeWindow();
 
             ada.runAndExpect("poll 5m Best mob? | Creeper | Axolotl", "Best mob?");
-            bo.answer(() -> bo.clickButtonOn("Creeper", 0), answer -> answer.says("Vote's in"));
+            bo.answer(() -> bo.clickButtonOn("Creeper", 0), answer -> answer.says("Vote counted"));
             bo.answer(() -> bo.clickButtonOn("Creeper", 1), answer -> answer.says("Vote changed"));
             bo.answer(() -> bo.clickButtonOn("Creeper", 1), answer -> answer.says("You already picked"));
-            cy.answer(() -> cy.clickButtonOn("Creeper", 1), answer -> answer.says("Vote's in"));
+            cy.answer(() -> cy.clickButtonOn("Creeper", 1), answer -> answer.says("Vote counted"));
 
             ada.runAndExpect("poll Another? | a | b", "Only one poll can run at a time");
             ada.runAndExpect("poll results", "So far");
