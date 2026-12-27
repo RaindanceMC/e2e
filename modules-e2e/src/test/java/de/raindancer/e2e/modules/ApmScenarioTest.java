@@ -149,7 +149,7 @@ class ApmScenarioTest {
             assertThat(jars(server)).anyMatch(name -> name.contains("Chunky") && name.endsWith(".apm-disabled"));
             op.forgetChat();
             op.click("Enable");
-            Await.until(() -> "it is back (heard " + op.chatText() + ")", WAIT, () -> said(op, "Chunky"));
+            Await.until(() -> "it is back (heard " + op.chatText() + ")", WAIT, () -> said(op, "un-parked"));
             System.out.println("ENABLE " + op.chatText());
             assertThat(jars(server)).noneMatch(name -> name.endsWith(".apm-disabled"));
             op.closeWindow();
