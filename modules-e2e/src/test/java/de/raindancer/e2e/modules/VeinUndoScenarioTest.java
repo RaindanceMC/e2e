@@ -210,4 +210,43 @@ class VeinUndoScenarioTest {
             assertThat(server.paper.errorsFrom("RainsCore", "RainsVeinToggle", "RainsEconomy")).isEmpty();
         }
     }
+
+    @Test
+    @DisplayName("a server that restarts while a bill is open gives back what was already taken for it")
+    void restartWithAnOpenBill() {
+        Path veinminer = Downloads.pinned("veinminer-paper-2.12.3.jar", VEINMINER_URL, VEINMINER_SHA1);
+        try (Server server = Server.start("veinundo-restart",
+                List.of("veintoggle-standalone:RainsVeinToggle-.*", "economy-standalone:RainsEconomy-.*"),
+                List.of(veinminer), List.of("Vein toggle is up: Veinminer is on", "The economy is up"))) {
+            server.console("forceload add -16 -16 16 16");
+            server.console("fill -4 " + (Y - 4) + " -4 12 " + (Y + 4) + " 12 minecraft:stone");
+            server.console("fill 0 " + Y + " 5 11 " + (Y + 1) + " 5 minecraft:air");
+            Bot miner = server.player("Miner");
+            Bot ada = server.player("Ada");
+            for (String name : List.of("Miner", "Ada")) {
+                server.console("gamemode survival " + name);
+                server.console("clear " + name);
+            }
+            server.console("item replace entity Miner weapon.mainhand with " + PICKAXE);
+            server.console("tp Ada 10.5 " + Y + " 5.5");
+            Await.ticks(20);
+            mineVein(server, miner);
+            collect(server, ada, "Ada");
+            server.console("clear Ada minecraft:diamond 2");
+            server.console("eco reset Ada");
+            Await.ticks(20);
+
+            miner.forgetChat();
+            miner.run("ctrl-z");
+            miner.expectChat("were not given back by anybody");
+            Await.until("Ada's three diamonds are held for the bill", Duration.ofSeconds(10), () -> diamonds(ada) == 0);
+
+            server.paper.restart();
+            Bot back = server.player("Ada");
+            Await.until(() -> "Ada has her three diamonds again, she has " + diamonds(back), Duration.ofSeconds(20),
+                    () -> diamonds(back) == VEIN - 2);
+            assertThat(all(server, "minecraft:air")).as("the vein stays mined").isTrue();
+            assertThat(server.paper.errorsFrom("RainsCore", "RainsVeinToggle", "RainsEconomy")).isEmpty();
+        }
+    }
 }
