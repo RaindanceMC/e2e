@@ -203,7 +203,7 @@ jobs:
           fetch mannequin-standalone RainsMannequins
           fetch worldgate-standalone RainsWorldGate
           fetch endcycle-standalone RainsEndCycle
-          fetch minions-standalone RainsMinions
+          mkdir -p jars/minions-standalone/target; cp probelauf/RainsMinions-0.4.1.jar jars/minions-standalone/target/
           fetch invsnap-standalone RainsInventorySnapshots
           fetch xpbottle-standalone RainsXPBottles
           fetch sends-standalone RainsSends
