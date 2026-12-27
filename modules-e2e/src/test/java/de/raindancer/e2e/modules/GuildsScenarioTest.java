@@ -96,7 +96,7 @@ class GuildsScenarioTest {
             Await.until("taken out", WAIT, () -> told(ada, "out of the guild bank"));
             bo.forgetChat();
             bo.run("guild withdraw 1");
-            Await.until("a recruit is refused", WAIT, () -> told(bo, "Your rank cannot take money out"));
+            Await.until("a recruit is refused", WAIT, () -> told(bo, "Your rank does not allow that"));
             ada.forgetChat();
             ada.run("guild withdraw 9999");
             Await.until("not more than is there", WAIT, () -> told(ada, "does not hold that much"));
