@@ -62,8 +62,10 @@ class MinionsScenarioTest {
     /**
      * A mythic minion holds 27 stacks: its storage is filled to one short of that the way an owner would edit it,
      * {@code /documents export}, change the file, {@code /documents import}, with the server running.
+     *
+     * @param asleep how long ago it then last worked, as if its chunk had been unloaded since
      */
-    private static void nearlyFull(Server server) throws java.io.IOException {
+    static void nearlyFull(Server server, Duration asleep) throws java.io.IOException {
         // /documents answers later, off the main thread: the exported file is what tells
         java.nio.file.Path edit = server.folder().resolve("plugins/RainsCore/edit");
         java.nio.file.Path file = Await.value("minions.yml is saved and exported", Duration.ofSeconds(90), () -> {
@@ -90,7 +92,8 @@ class MinionsScenarioTest {
                 continue;
             }
             inStored = false;
-            kept.add(line);
+            kept.add(line.startsWith("    last-worked:")
+                    ? "    last-worked: " + (System.currentTimeMillis() - asleep.toMillis()) : line);
             if (line.startsWith("    last-worked:")) {
                 kept.add("    stored:");
                 kept.add("      WHEAT_SEEDS: " + (27 * 64 - 1));
@@ -125,7 +128,7 @@ class MinionsScenarioTest {
             Await.until(() -> "it is at work (heard " + ada.chatText() + ")", WAIT, () -> said(ada, "is at work"));
 
             // ---- one short of full
-            nearlyFull(server);
+            nearlyFull(server, Duration.ZERO);
             Bot back = ada;
             double homeX = x + 0.5;
             double homeZ = z + 0.5;
