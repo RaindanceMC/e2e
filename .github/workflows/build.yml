@@ -187,6 +187,9 @@ jobs:
             echo "$artifact → $name $version"
           }
 
+          mkdir -p jars/apm; cp probelauf/apm-1.2.0.jar jars/apm/
+          curl -sfL -o jars/apm/Chunky-Paper-1.5.116.jar https://hangarcdn.papermc.io/plugins/pop4959/Chunky/versions/1.5.116/PAPER/Chunky-Paper-1.5.116.jar
+          echo "dbd60b7daf0e7cadfdb0a95957d2b68cf0e1b69d26a9c76d65477713467e667c  jars/apm/Chunky-Paper-1.5.116.jar" | sha256sum -c
           fetch claims-standalone RainsExtendedClaims
           fetch animals-standalone RainsAnimals
           fetch moderation-standalone RainsModeration
