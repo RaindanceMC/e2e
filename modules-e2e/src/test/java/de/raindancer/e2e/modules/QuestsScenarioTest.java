@@ -183,7 +183,7 @@ class QuestsScenarioTest {
                     .filter(entry -> entry.getValue().lore().stream().anyMatch(line -> line.contains("Click to take it")))
                     .map(java.util.Map.Entry::getKey).findFirst().orElseThrow());
             Await.until(() -> "the order starts (heard " + mia.chatText() + ")", WAIT,
-                    () -> said(mia, "You have") && said(mia, "Go!"));
+                    () -> said(mia, "You have 1 hour") && said(mia, "if you make it"));
             mia.run("quests ask 2k");
             mia.expectChat("You are on an order already");
             mia.run("quests cancel");
@@ -198,11 +198,11 @@ class QuestsScenarioTest {
                     .toString()).orElse("none") + ")", WAIT, () -> mia.window().flatMap(window -> window.top().entrySet()
                     .stream().filter(entry -> entry.getValue().lore().stream().anyMatch(line -> line.contains("to swap it")))
                     .map(java.util.Map.Entry::getKey).findFirst()).orElse(null));
+            int dialogs = mia.dialogsShown();
             mia.clickSlot(swappable);
-            mia.awaitWindow("Swap this quest?");
-            Await.ticks(10);
+            assertThat(mia.awaitDialog(dialogs, WAIT).title()).contains("Swap this quest?");
             mia.forgetChat();
-            mia.clickSlot(mia.window().orElseThrow().slotNamed("Yes, do it").orElseThrow());
+            mia.pressDialogButton("Yes, do it", java.util.Map.of());
             mia.expectChat("Swapped.");
             mia.closeWindow();
 

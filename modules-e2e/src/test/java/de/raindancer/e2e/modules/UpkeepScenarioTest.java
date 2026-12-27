@@ -92,10 +92,11 @@ class UpkeepScenarioTest {
             op.awaitWindow("All upkeep");
             assertThat(String.join(" ", itemNamed(op, "Bo").lore())).contains("⛃10");
             op.rightClickSlot(slotNamed(op, "Bo"));
+            int dialogs = op.dialogsShown();
             op.clickSlot(slotNamed(op, "Bill the 1 picked"));
-            op.awaitWindow("Bill");
+            assertThat(op.awaitDialog(dialogs, WAIT).title()).contains("Bill");
             op.forgetChat();
-            op.clickSlot(slotNamed(op, "Yes"));
+            op.pressDialogButton("Yes, do it", Map.of());
             expect(op, "the picked owner is billed", "Billed 1 owner(s): 1 paid ⛃10");
             bo.forgetChat();
             bo.run("balance");

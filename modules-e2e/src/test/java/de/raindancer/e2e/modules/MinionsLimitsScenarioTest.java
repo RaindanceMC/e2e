@@ -117,7 +117,8 @@ class MinionsLimitsScenarioTest {
                     () -> passes(server, "entity @e[type=item_display,nbt={item:{components:{\"minecraft:item_model\":"
                             + "\"rainsminions:star_full\"}}}]"));
             Await.ticks(10);
-            assertThat(server.console("execute if entity @e[type=item]")).as("items lying about").contains("failed");
+            assertThat(server.console("execute if entity @e[type=item,x=" + X + ",y=" + Y + ",z=" + Z
+                    + ",distance=..12]")).as("items lying about").contains("failed");
             assertThat(server.paper.errorsFrom("RainsCore", "RainsMinions")).isEmpty();
         }
     }

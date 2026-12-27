@@ -239,7 +239,7 @@ class ShopsScenarioTest {
         server.console("tp " + name + " " + (X + 2) + ".5 " + Y + " " + (Z + 2) + ".5 135 20");
         Await.ticks(20);
         writeSign(owner, X + 1, Y, Z, "[market]", "B 10 S 4", "", "");
-        owner.expectChat("is open for business");
+        owner.expectChat("is open. The sign shows");
     }
 
     /** Opens the sign at x y z for editing and sends its lines, as a player's client does. */
