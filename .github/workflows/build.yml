@@ -187,7 +187,7 @@ jobs:
             echo "$artifact → $name $version"
           }
 
-          fetch claims-standalone RainsExtendedClaims
+          mkdir -p jars/claims-standalone/target; cp probelauf/RainsExtendedClaims-2.31.1.jar jars/claims-standalone/target/
           fetch animals-standalone RainsAnimals
           fetch moderation-standalone RainsModeration
           fetch names-standalone RainsColouredNames
@@ -224,8 +224,8 @@ jobs:
           fetch shops-standalone RainsShops
           fetch roles-standalone RainsRoles
           fetch ranks-standalone RainsRanks
-          fetch jobs-standalone RainsJobs
-          fetch guilds-standalone RainsGuilds
+          mkdir -p jars/jobs-standalone/target; cp probelauf/RainsJobs-0.12.3.jar jars/jobs-standalone/target/
+          mkdir -p jars/guilds-standalone/target; cp probelauf/RainsGuilds-0.37.3.jar jars/guilds-standalone/target/
           fetch playerutils-standalone RainsPlayerUtils
           fetch voicebridge-standalone RainsVoiceBridge
           fetch xaeromap-standalone RainsXaeroMap
