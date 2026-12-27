@@ -77,7 +77,7 @@ class ClaimWaystonesScenarioTest {
         return new int[]{x, y, z};
     }
 
-    private static void takeAndPlace(Server server, Bot dev, int x, int groundY, int z, String lit) {
+    private static void takeAndPlace(Server server, Bot dev, int x, int groundY, int z, String placed) {
         server.console("tp Dev " + (x - 1.5) + " " + (groundY + 1) + " " + (z + 0.5));
         Await.ticks(10);
         dev.run("claim waystones");
@@ -88,7 +88,7 @@ class ClaimWaystonesScenarioTest {
         dev.hold(dev.hotbarSlotOf(item -> item.material().toLowerCase().contains("lodestone")));
         Await.ticks(2);
         dev.useOn(x, groundY, z);
-        expect(dev, "the stone is lit", lit);
+        expect(dev, "the stone is placed", placed);
     }
 
     @Test
@@ -105,7 +105,7 @@ class ClaimWaystonesScenarioTest {
             int ground = c[1];
             int z = c[2];
 
-            takeAndPlace(server, dev, x + 5, ground, z, "Waystone is lit");
+            takeAndPlace(server, dev, x + 5, ground, z, "Waystone is placed");
             int stoneY = ground + 1;
             try {
                 Await.until("the first stone is two barriers", WAIT, () ->
@@ -129,7 +129,7 @@ class ClaimWaystonesScenarioTest {
                         + server.console("data get entity @e[type=item_display,limit=1] Pos"), failed);
             }
 
-            takeAndPlace(server, dev, x - 5, ground, z, "Waystone 2 is lit");
+            takeAndPlace(server, dev, x - 5, ground, z, "Waystone 2 is placed");
 
             server.console("tp Dev " + (x + 3.5) + " " + stoneY + " " + (z + 0.5));
         Await.ticks(10);
@@ -154,9 +154,11 @@ class ClaimWaystonesScenarioTest {
             server.console("tp Dev " + (x + 3.5) + " " + stoneY + " " + (z + 0.5));
             Await.ticks(20);
             dev.useOn(x + 5, stoneY + 1, z);
+            int dialogs = dev.dialogsShown();
             dev.clickSlot(slot(dev, "Take it down"));
-            dev.clickSlot(slot(dev, "Yes"));
-            expect(dev, "the stone is taken down", "back in your pocket");
+            dev.awaitDialog(dialogs, WAIT);
+            dev.pressDialogButton("Yes, do it", Map.of());
+            expect(dev, "the stone is taken down", "was removed and returned to you");
             Await.until("its barriers are gone", WAIT, () ->
                     passes(server, "if block " + (x + 5) + " " + stoneY + " " + z + " minecraft:air"));
             Await.until("its displays are gone", WAIT, () ->
