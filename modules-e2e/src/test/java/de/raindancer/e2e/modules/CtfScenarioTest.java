@@ -61,7 +61,7 @@ class CtfScenarioTest {
 
             alice.run("ctf join");
             bob.run("ctf join");
-            alice.expectChat("Welcome to Capture the Flag");
+            alice.expectChat("You joined Capture the Flag");
             Await.until("the lobby items", WAIT, () -> alice.items().stream().noneMatch(item -> item.is("diamond"))
                     && alice.items().stream().anyMatch(item -> item.is("red_banner")));
 

@@ -73,7 +73,7 @@ class DraftWorldScenarioTest {
             // ---- in: own things put away, creative, empty
             ada.forgetChat();
             ada.run("draftworld");
-            ada.expectChat("You are in the draft world");
+            ada.expectChat("Draft world entered");
             Await.until("Ada is in the draft world", WAIT, () -> inDraftWorld(server, "Ada"));
             assertThat(carries(server, "Ada", "diamond_sword")).as("her own sword came in").isFalse();
             assertThat(passes(server, "if entity @a[name=Ada,gamemode=creative]")).as("creative inside").isTrue();

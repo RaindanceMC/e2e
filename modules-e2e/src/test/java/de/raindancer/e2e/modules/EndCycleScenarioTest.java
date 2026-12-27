@@ -52,7 +52,10 @@ class EndCycleScenarioTest {
         try (Server server = Server.start("endcycle", List.of("endcycle-standalone:RainsEndCycle-.*"),
                 List.of("End Cycle is up"))) {
             server.console("forceload add -16 -16 16 16");
-            server.console(END + "run forceload add -176 -176 176 176");
+            // A quarter at a time: one command takes at most 256 chunks and says so only in its answer.
+            for (String quarter : List.of("-176 -176 -1 -1", "0 -176 176 -1", "-176 0 -1 176", "0 0 176 176")) {
+                assertThat(server.console(END + "run forceload add " + quarter)).contains("Marked");
+            }
             server.console(END + "run forceload add 288 0 304 16");
 
             Bot ada = server.admin("Ada");

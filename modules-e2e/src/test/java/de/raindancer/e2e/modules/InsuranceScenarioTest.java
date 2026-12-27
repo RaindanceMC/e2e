@@ -37,13 +37,11 @@ class InsuranceScenarioTest {
             Await.until("the sword arrives", WAIT, () -> bo.carrying(item -> item.is("diamond_sword")).isPresent());
             bo.hold(bo.hotbarSlotOf(item -> item.is("diamond_sword")));
             bo.forgetChat();
+            int dialogs = bo.dialogsShown();
             bo.run("insurance item");
+            bo.awaitDialog(dialogs, WAIT);
+            bo.pressDialogButton("Yes, do it", java.util.Map.of());
             Await.ticks(20);
-            bo.window().ifPresent(window -> {
-                int yes = window.top().entrySet().stream().filter(entry -> entry.getValue().name().contains("Yes"))
-                        .map(java.util.Map.Entry::getKey).findFirst().orElseThrow();
-                bo.clickSlot(yes);
-            });
             bo.forgetChat();
             bo.run("balance");
             Await.until("the premium left his account", WAIT, () -> said(bo, "You have ⛃975"));

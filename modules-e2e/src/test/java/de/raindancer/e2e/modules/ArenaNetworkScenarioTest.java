@@ -115,7 +115,7 @@ class ArenaNetworkScenarioTest {
                     "execute in minecraft:arena if entity @a[name=Bo,x=0.5,y=65,z=0.5,distance=..3]")
                     .contains("passed"));
             Await.until("Bo was welcomed", WAIT, () -> bo.chatText().stream()
-                    .anyMatch(line -> line.contains("Welcome to the arena")));
+                    .anyMatch(line -> line.contains("Your survival inventory is not affected here")));
 
             // ── one chat over both servers ──────────────────────────────────────────────────────────
             ada.say("hello from the survival side");

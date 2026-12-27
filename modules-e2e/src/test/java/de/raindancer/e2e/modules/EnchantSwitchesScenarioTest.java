@@ -109,7 +109,7 @@ class EnchantSwitchesScenarioTest {
             server.console("effect clear Tester");
 
             // --- switched off: does nothing until switched on again; Launch is off from the start ----------------
-            assertThat(server.console("settings get switched-off")).contains("rainsenchants:launch");
+            assertThat(server.console("settings get switched-off")).contains("Launch");
             server.console("item replace entity Tester armor.head with minecraft:iron_helmet"
                     + "[minecraft:enchantments={\"rainsenchants:night_vision\":1}]");
             Await.until("Night Vision works", WAIT,
