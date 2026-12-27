@@ -124,8 +124,12 @@ class MarketRotationScenarioTest {
             bo.forgetChat();
             server.console("gamemode survival Bo");
             bo.run("market browse diamond");
-            bo.clickSlot(ShopsScenarioTest.slot(bo, "Diamond"));
-            bo.clickSlot(ShopsScenarioTest.slot(bo, "Buy one bundle"));
+            int diamond = ShopsScenarioTest.slot(bo, "Diamond");
+            Await.ticks(10);
+            bo.clickSlot(diamond);
+            int buy = ShopsScenarioTest.slot(bo, "Buy one bundle");
+            Await.ticks(10);
+            bo.clickSlot(buy);
             bo.expectChat("Bought 1× Diamond");
             bo.closeWindow();
             Await.until("the chest at its new place sold it", WAIT, () -> server.console(

@@ -141,8 +141,8 @@ class CosmeticsScenarioTest {
 
     private static void awaitChoice(Server server, String key, String value) {
         // Asked by its own path: the console cuts the whole container short with "...".
-        Await.until(() -> key + " is " + value + " (" + choice(server) + ")", Duration.ofSeconds(10),
-                () -> server.console("data get entity Bo BukkitValues.\"rainscosmetics:" + key + "\"")
-                        .contains("\"" + value + "\""));
+        String path = "data get entity Bo BukkitValues.\"rainscosmetics:" + key + "\"";
+        Await.until(() -> key + " is " + value + " (" + server.console(path) + ")", Duration.ofSeconds(10),
+                () -> server.console(path).strip().replace("\"", "").endsWith(" " + value));
     }
 }

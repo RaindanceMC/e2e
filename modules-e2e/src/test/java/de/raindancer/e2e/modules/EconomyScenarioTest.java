@@ -713,7 +713,9 @@ class EconomyScenarioTest {
             assertThat(ada.window().orElseThrow().slotNamed("All in")).isPresent();
             ada.closeWindow();
 
-            assertThat(server.paper.logLines(line -> line.contains("Exception"))).as("nothing threw").isEmpty();
+            // Mojang turning down a bot's skin (429) is not the economy's doing.
+            assertThat(server.paper.logLines(line -> line.contains("Exception") && !line.contains("MinecraftClient")))
+                    .as("nothing threw").isEmpty();
         }
     }
 }

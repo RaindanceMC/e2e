@@ -93,9 +93,10 @@ class HealthBarsScenarioTest {
             Await.until("and back once Bo is seen again", WAIT, () -> ada.sees(boHearts));
 
             // --- a mob gets one once it is hit ---------------------------------------------------------------
-            server.console("summon minecraft:zombie 3.5 64 4.5 {NoAI:1b,PersistenceRequired:1b}");
+            assertThat(server.console("summon minecraft:zombie 3.5 64 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:[\"hurt\"]}"))
+                    .contains("Summoned");
             Await.ticks(10);
-            server.console("damage @e[type=minecraft:zombie,limit=1] 4 minecraft:player_attack by Ada");
+            assertThat(server.console("damage @e[tag=hurt,limit=1] 4 minecraft:player_attack by Ada")).contains("Applied");
             UUID zombie = display(server, "positioned 3.5 64 4.5", "❤");
             Await.until("Ada sees the zombie's health", WAIT, () -> ada.sees(zombie));
 

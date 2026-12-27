@@ -196,6 +196,8 @@ class AutoSellChestScenarioTest {
                     + "[minecraft:damage=500,minecraft:enchantments={\"minecraft:sharpness\":3}]");
             server.console("item replace block 4 " + Y + " 0 container.2 with minecraft:shulker_box"
                     + "[minecraft:container=[{slot:0,item:{id:\"minecraft:cobblestone\",count:10}}]]");
+            server.console("eco wand Tester");
+            Await.until("another wand is carried", WAIT, () -> tester.carrying(item -> item.name().contains("Sell Wand")).isPresent());
             long beforeWand = balance(tester);
             tester.hold(tester.hotbarSlotOf(item -> item.name().contains("Sell Wand")));
             tester.useOn(4, Y, 0);

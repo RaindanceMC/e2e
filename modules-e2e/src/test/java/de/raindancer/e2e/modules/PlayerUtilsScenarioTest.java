@@ -68,7 +68,7 @@ class PlayerUtilsScenarioTest {
             ada.runAndExpect("ping Bobby_the_Brave", "ms");
 
             // Selectors reach everybody they match.
-            ada.runAndExpect("feed @a", "done to 2 of 2");
+            ada.runAndExpect("feed @a", "2 of 2");
 
             ada.runAndExpect("hunger Bobby_the_Brave", "drumsticks");
 

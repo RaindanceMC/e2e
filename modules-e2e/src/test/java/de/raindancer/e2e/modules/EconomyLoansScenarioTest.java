@@ -126,7 +126,7 @@ class EconomyLoansScenarioTest {
             Await.until("Ada sees the loan", WAIT, () -> said(ada, "owes ⛃" + owed));
             bo.forgetChat();
             ada.run("eco loan Bo forgive");
-            Await.until("the loan is forgiven", WAIT, () -> said(ada, "is forgiven") && said(bo, "forgave your loan"));
+            Await.until("the loan is forgiven", WAIT, () -> said(ada, "is forgiven") && said(bo, "forgiven your loan"));
             bo.forgetChat();
             bo.run("loan repay");
             Await.until("nothing is owed now", WAIT, () -> said(bo, "You owe the bank nothing"));

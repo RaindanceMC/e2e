@@ -39,6 +39,7 @@ class EconomyMarketScenarioTest {
                 List.of("economy-standalone:RainsEconomy-.*"), List.of("The economy is up"))) {
             // Only an item that may fall to nothing, in a shop that takes nothing for nothing, is ever refused.
             assertThat(server.console("settings set economy:shop.lowest-multiplier 0")).contains("is now");
+            assertThat(server.console("settings set economy:shop.raw-pressure-share 1")).contains("is now");
             assertThat(server.console("settings set economy:shop.take-worthless false")).contains("is now");
             Bot ada = server.player("Ada");
             server.console("gamemode survival Ada");
