@@ -357,7 +357,7 @@ class EconomyScenarioTest {
             ada.run("slots");
             ada.awaitWindow("Slot machine");
             ada.click("Spin");
-            Await.until("the reels stop", WAIT, () -> said(ada, "you won") || said(ada, "you lost"));
+            Await.until("the reels stop", WAIT, () -> said(ada, "You won") || said(ada, "You lost"));
             ada.closeWindow();
 
             // ---- closing the window mid-spin still settles and tells the result

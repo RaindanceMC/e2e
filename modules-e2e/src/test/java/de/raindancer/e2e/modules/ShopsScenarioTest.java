@@ -199,7 +199,7 @@ class ShopsScenarioTest {
             server.console("gamemode creative Ada");
             Await.ticks(10);
             ada.dig(X + 1, Y, Z);
-            ada.expectChat("is closed");
+            ada.expectChat("was closed");
             Await.ticks(20);
             assertThat(server.console("data get entity @e[type=minecraft:item_frame,limit=1] Fixed"))
                     .as("the frame is let go").contains("0b");

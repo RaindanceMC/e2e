@@ -38,8 +38,8 @@ class SeedAttemptScenarioTest {
             Await.until("Bo is warned", WAIT, () -> said(bo, "warn"));
 
             bo.run("seed");
-            Await.until("Bo is banned", WAIT, () -> server.log().contains("Trying to cheat (/seed)")
-                    && server.log().lines().anyMatch(line -> line.contains("Bo") && line.toLowerCase().contains("ban")));
+            Await.until("Bo is banned", WAIT, () -> !bo.isOnline());
+            assertThat(bo.disconnectReason()).contains("Trying to cheat (/seed)");
 
             ada.forgetChat();
             ada.run("history Bo");

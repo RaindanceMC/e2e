@@ -118,10 +118,10 @@ class OneBlockMigrationScenarioTest {
                     + " minecraft:air")).doesNotContain("passed");
             Await.until("she is asked how her island plays", WAIT, () -> back.window()
                     .filter(window -> window.slotNamed("Pure OneBlock").isPresent()).isPresent());
+            int dialogs = back.dialogsShown();
             back.click("With the SMP economy");
-            Await.until("asked again", WAIT, () -> back.window()
-                    .filter(window -> window.slotNamed("Yes, do it").isPresent()).isPresent());
-            back.click("Yes, do it");
+            back.awaitDialog(dialogs, WAIT);
+            back.pressDialogButton("Yes, do it", java.util.Map.of());
             back.expectChat("plays with");
             back.expectSidebar("SMP economy");
             back.expectSidebar("Trial Halls 10/13");

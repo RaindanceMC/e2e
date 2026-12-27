@@ -30,7 +30,7 @@ class AntiCheatShieldScenarioTest {
             server.console("tp Hider 0.5 101 8.5");
             Await.ticks(80);
 
-            assertThat(server.console("settings set anti-esp true")).contains("is now");
+            assertThat(server.console("settings set anticheat.anti-esp true")).contains("is now");
             Await.until("Seer sees Hider in the open", Duration.ofSeconds(10), () -> seer.sees(hider.id()));
             server.console("fill -6 101 0 6 106 0 minecraft:stone");
             Await.until("the wall hides Hider from Seer", Duration.ofSeconds(10), () -> !seer.sees(hider.id()));

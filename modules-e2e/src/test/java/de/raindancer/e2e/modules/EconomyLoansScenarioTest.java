@@ -54,7 +54,7 @@ class EconomyLoansScenarioTest {
             Await.until("Bo has 3,000", WAIT, () -> said(bo, "You have ⛃3,000"));
             bo.forgetChat();
             bo.run("loan take 100");
-            Await.until("a second loan is refused", WAIT, () -> said(bo, "One loan at a time"));
+            Await.until("a second loan is refused", WAIT, () -> said(bo, "You already owe the bank"));
             bo.forgetChat();
             bo.run("loan take 50000");
             Await.until("too much is refused", WAIT, () -> said(bo, "already owe"));
