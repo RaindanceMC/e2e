@@ -50,9 +50,11 @@ class InvSnapSingleItemScenarioTest {
                             window.top().values().stream().filter(item -> item.name().contains("Bo's Blade")).findFirst())
                             .orElse(null));
             assertThat(shown.lore()).anyMatch(line -> line.contains("Click to give only this back to Bo"));
+            int dialogs = ada.dialogsShown();
             ada.click("Bo's Blade");
+            ada.awaitDialog(dialogs, WAIT);
             ada.forgetChat();
-            ada.click("Yes");
+            ada.pressDialogButton("Yes, do it", Map.of());
 
             Await.until("the sword is back", WAIT, () -> bo.carrying(item -> item.is("diamond_sword")).isPresent());
             ada.expectChat("Gave 1x Bo's Blade back to Bo");

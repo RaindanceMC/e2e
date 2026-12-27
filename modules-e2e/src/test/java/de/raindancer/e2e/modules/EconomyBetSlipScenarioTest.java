@@ -33,8 +33,10 @@ class EconomyBetSlipScenarioTest {
             ada.run("crash");
             ada.awaitWindow("Crash");
             Await.until("crash takes bets", Duration.ofSeconds(60), () -> slip(ada, "Bet:").isPresent());
+            int dialogs = ada.dialogsShown();
             ada.clickSlot(slip(ada, "Bet:").orElseThrow());
-            ada.typeInAnvil("700");
+            ada.awaitDialog(dialogs, WAIT);
+            ada.pressDialogButton("Use", java.util.Map.of("answer", "700"));
             Await.until("the crash slip says 700 — not the opening bet", WAIT,
                     () -> slip(ada, "Bet: ⛃700").isPresent());
 

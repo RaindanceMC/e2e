@@ -39,7 +39,7 @@ class VoiceBridgeScenarioTest {
             Bot ada = server.admin("Ada");
             Bot bo = server.player("Bo");
 
-            ada.runAndOpen("voicebridge", "» Discord");
+            ada.runAndOpen("voicebridge", "Discord");
             Bot.Window page = ada.window().orElseThrow();
             assertThat(page.slotNamed("Not connected")).isPresent();
             assertThat(page.slotNamed("Voice chat group")).isPresent();
@@ -71,7 +71,7 @@ class VoiceBridgeScenarioTest {
             Bot boBot = server.player("Bo");
 
             boBot.runAndExpect("voicechat join Nowhere", "There is no such voice group");
-            boBot.runAndExpect("voicebridge group create Cave hunter2 normal", "Group made");
+            boBot.runAndExpect("voicebridge group create Cave hunter2 normal", "Group created");
 
             adaBot.runAndExpect("voicechat join Cave", "That group has a password");
             adaBot.runAndExpect("voicechat join Cave wrong", "not the group's password");
@@ -84,7 +84,7 @@ class VoiceBridgeScenarioTest {
             adaBot.answer(() -> adaBot.clickButtonOn("invites you to the voice group", 0),
                     answer -> answer.says("already answered"));
 
-            boBot.runAndOpen("voicebridge groups", "» Groups");
+            boBot.runAndOpen("voicebridge groups", "Groups");
             assertThat(boBot.window().orElseThrow().slotNamed("Cave")).isPresent();
             boBot.closeWindow();
 

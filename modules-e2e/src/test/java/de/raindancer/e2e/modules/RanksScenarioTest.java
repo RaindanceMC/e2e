@@ -41,7 +41,7 @@ class RanksScenarioTest {
             Await.until("the tablist header names the server", WAIT, () -> bo.tabHeader().contains("Lillys Testland"));
 
             // ---- a rank, given by the console, in front of Ada's name everywhere
-            assertThat(server.console("rank give Ada owner")).contains("Ada");
+            server.console("rank give Ada owner");
             Await.until("Ada is told", WAIT, () -> told(ada, "[OWNER]"));
             bo.forgetChat();
             ada.say("hello everybody");

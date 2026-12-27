@@ -30,7 +30,7 @@ class EconomyLoanLimitScenarioTest {
 
             bo.run("loan take 2000");
             Await.until(() -> "over his own limit is refused (Bo heard " + bo.chatText() + ")", WAIT,
-                    () -> said(bo, "trusts you with ⛃1,000"));
+                    () -> said(bo, "Your loan limit is ⛃1,000"));
 
             bo.run("loan");
             bo.awaitWindow("Loan");
@@ -49,7 +49,7 @@ class EconomyLoanLimitScenarioTest {
             bo.forgetChat();
             bo.run("loan take 5000");
             Await.until(() -> "the record raised the limit (Bo heard " + bo.chatText() + ")", WAIT,
-                    () -> said(bo, "trusts you with ⛃990"));
+                    () -> said(bo, "Your loan limit is ⛃990"));
 
             assertThat(server.paper.errorsFrom("RainsCore", "RainsEconomy")).isEmpty();
         }

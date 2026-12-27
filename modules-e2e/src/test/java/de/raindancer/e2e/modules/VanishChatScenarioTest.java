@@ -30,7 +30,7 @@ class VanishChatScenarioTest {
             ada.forgetChat();
             ada.say("hello from the shadows");
             Await.until("Ada is warned", Duration.ofSeconds(10),
-                    () -> ada.chatText().stream().anyMatch(line -> line.contains("you're vanished")));
+                    () -> ada.chatText().stream().anyMatch(line -> line.contains("You are vanished")));
             Await.ticks(10);
             assertThat(server.paper.logLines(line -> line.contains("hello from the shadows"))).isEmpty();
 
@@ -42,7 +42,7 @@ class VanishChatScenarioTest {
             ada.forgetChat();
             ada.run("msg Bo psst");
             Await.until("Ada is warned about /msg", Duration.ofSeconds(10),
-                    () -> ada.chatText().stream().anyMatch(line -> line.contains("you're vanished")));
+                    () -> ada.chatText().stream().anyMatch(line -> line.contains("You are vanished")));
             Await.ticks(10);
             assertThat(bo.chatText()).noneMatch(line -> line.contains("psst"));
 
