@@ -68,6 +68,7 @@ class EconomyLoansScenarioTest {
             // ---- spawn eggs: a drawer of their own, the bosses' closed, a pig egg bought with the loan
             bo.run("shop");
             bo.awaitWindow("Shop");
+            Await.ticks(10);
             bo.click("Spawn eggs");
             bo.awaitWindow("Spawn eggs");
             assertThat(bo.window().orElseThrow().slotNamed("Allay Spawn Egg")).as("an allay's egg is for sale").isPresent();

@@ -47,6 +47,7 @@ class EconomyBetSlipScenarioTest {
             // The same slip in a card game, with no largest bet to stop it.
             ada.run("blackjack");
             ada.awaitWindow("Blackjack");
+            Await.ticks(10);
             ada.rightClickSlot(slip(ada, "Bet:").orElseThrow());
             Await.until("blackjack goes all in", WAIT, () -> slip(ada, "Bet: ⛃5,000,000").isPresent());
 
