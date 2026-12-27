@@ -210,7 +210,7 @@ jobs:
           fetch oneblock-standalone RainsOneBlock
           fetch twitch-standalone RainsTwitch
           fetch arenagate-standalone RainsArenaGate
-          fetch veintoggle-standalone RainsVeinToggle
+          mkdir -p jars/veintoggle-standalone/target; cp probelauf/RainsVeinToggle-0.7.2.jar jars/veintoggle-standalone/target/
           fetch elytra-standalone RainsElytra
           fetch healthbars-standalone RainsHealthBars
           fetch ctf-standalone RainsCaptureTheFlag
