@@ -81,6 +81,9 @@ final class MiningBots {
         }
     }
 
+    private static final int AIR = 0;
+    private static final int STONE = 1;
+
     private static final java.util.Set<String> START_AIR = java.util.Set.of(
             "20," + FLOOR + ",20", "20," + (FLOOR + 1) + ",20", "96," + FLOOR + ",10", "96," + (FLOOR + 1) + ",10");
 
@@ -96,11 +99,8 @@ final class MiningBots {
                 FLASHES.add(new Flash(bot, x, y, z, key, seen.get(key)[3], since));
             }
         }
-        DUG.add(bot.name() + ":" + x + "," + y + "," + z);
         bot.dig(x, y, z);
     }
-
-    private static final java.util.Set<String> DUG = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     /** One step of a two-high tunnel: dig the next feet and head block, then stand there. */
     static int[] step(Bot bot, int[] at, int[] next) {
@@ -122,17 +122,14 @@ final class MiningBots {
         return at[0] >= 0 && at[0] < 144 && at[2] >= 0 && at[2] < 96;
     }
 
-    /** What an x-ray client sees: blocks the server sent this client alone, still not taken back. */
+    /** What an x-ray client sees: every spot in the stone of this test where its last update was not stone. */
     static Map<String, int[]> baitSeen(Bot bot) {
         Map<String, int[]> live = new HashMap<>();
         for (int[] update : bot.blockUpdates()) {
             String key = update[0] + "," + update[1] + "," + update[2];
-            if (update[3] == 0) {
+            if (update[3] == AIR || update[3] == STONE) {
                 live.remove(key);
-            } else if (live.containsKey(key)) {
-                live.remove(key);   // a second update for the same spot is the real block coming back
-            } else if (update[1] < FLOOR + 20 && inRock(update) && !DUG.contains(bot.name() + ":" + key)) {
-                // A spot it dug itself is the server putting a refused dig back, never a bait.
+            } else if (Math.abs(update[1] - FLOOR) < 20 && inRock(update)) {
                 live.put(key, update);
             }
         }
