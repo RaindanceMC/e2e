@@ -260,7 +260,7 @@ jobs:
 
       - name: A virtual display and software OpenGL, for the real client
         if: inputs.screenshots
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libegl-mesa0 > /dev/null
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libegl1 libegl-mesa0 > /dev/null
 
       - name: Play the scenarios
         run: >-
