@@ -243,6 +243,7 @@ jobs:
           fetch discordlink-standalone RainsDiscordLink
           fetch speedrun-bundle RainsSpeedrunServer
           fetch yeuksmp YeukSMP
+          fetch warden-standalone RainsWarden
 
       # Not ours: the draft world scenario copies and pastes with it. The same release the servers run.
       - name: FastAsyncWorldEdit, from its releases
