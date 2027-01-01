@@ -165,6 +165,7 @@ class WardenScenarioTest {
             int bait = finds.slotNamed("Fake ore").orElseThrow();
             ada.clickSlot(bait);
             ada.expectGameMode(GameMode.SPECTATOR);
+            ada.forgetChat();
             ada.rejoin();
             ada.expectChat("You are back where you were.");
             ada.expectGameMode(was);
