@@ -124,8 +124,10 @@ class WardenScenarioTest {
             for (int t = 0; t < 110; t++) {
                 here = step(honest, here, new int[]{here[0] + (t < 35 ? 1 : 0), FLOOR, here[2] + (t < 35 ? 0 : 1)});
             }
-            int reached = MiningBots.chaseBaits(xray, new int[]{20, FLOOR, 20}, count -> count >= 12);
-            assertThat(reached).as("the x-ray bot reached its baits").isGreaterThanOrEqualTo(8);
+            // Twelve can still end below "almost certainly" when many controls lie on the way; twenty do not.
+            int reached = MiningBots.chaseBaits(xray, new int[]{20, FLOOR, 20}, count -> count >= 20);
+            System.out.println("baits reached: " + reached);
+            assertThat(reached).as("the x-ray bot reached its baits").isGreaterThanOrEqualTo(14);
             sleep(500);
             assertThat(FLASHES.stream().filter(MiningBots.Flash::happened).toList()).as("fake ore shown next to a block being dug").isEmpty();
 
