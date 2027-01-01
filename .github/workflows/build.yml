@@ -172,10 +172,10 @@ jobs:
           PINNED: ${{ inputs.versions }}
         run: |
           set -euo pipefail
-          JARS=jars
+          export JARS=jars
           # A plugin of another repository, the newest version in the registry, under the directory and name the
           # scenarios look for it by: <dir>/target/<PluginName>-<version>.jar.
-          fetch() {
+          get() {
             artifact="$1"; name="$2"
             meta="https://packages.tstieh.de/releases/de/raindancer/modules/$artifact/maven-metadata.xml"
             version=$(curl -s -u "$REPOSILITE_USERNAME:$REPOSILITE_PASSWORD" "$meta" | grep -oPm1 '(?<=<release>)[^<]+')
@@ -187,6 +187,8 @@ jobs:
               "https://packages.tstieh.de/releases/de/raindancer/modules/$artifact/$version/$artifact-$version.jar"
             echo "$artifact → $name $version"
           }
+          export -f get
+          fetch() { wanted+=("$1 $2"); }
 
           fetch claims-standalone RainsExtendedClaims
           fetch animals-standalone RainsAnimals
@@ -245,6 +247,8 @@ jobs:
           fetch speedrun-bundle RainsSpeedrunServer
           fetch yeuksmp YeukSMP
           fetch warden-standalone RainsWarden
+
+          printf '%s\n' "${wanted[@]}" | xargs -P 8 -L 1 bash -euo pipefail -c 'get "$@"' _
 
       # Not ours: the draft world scenario copies and pastes with it. The same release the servers run.
       - name: FastAsyncWorldEdit, from its releases
