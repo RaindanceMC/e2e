@@ -164,7 +164,7 @@ class WardenScenarioTest {
             ada.clickSlot(bait);
             ada.expectGameMode(GameMode.SPECTATOR);
             ada.rejoin();
-            ada.runAndExpect("xray back", "You are back where you were.");
+            ada.expectChat("You are back where you were.");
             ada.expectGameMode(was);
             Await.until("Ada is back again", SOON, () -> ada.position().distance(before) < 1);
 
