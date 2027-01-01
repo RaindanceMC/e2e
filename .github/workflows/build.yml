@@ -126,8 +126,7 @@ jobs:
   e2e:
     name: End-to-end (real server, bots)
     if: github.event_name == 'workflow_dispatch' && inputs.e2e
-    # The real client finds no GLX visual on ubuntu-26.04, which ubuntu-latest became in December 2026.
-    runs-on: ${{ inputs.screenshots && 'ubuntu-24.04' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
       RAINS_E2E_CACHE: ${{ github.workspace }}/.e2e-cache
@@ -267,6 +266,9 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libegl1 libegl-mesa0 > /dev/null
 
       - name: Play the scenarios
+        env:
+          # Since 26.3 the client asks for an sRGB window. Ubuntu's Xvfb has none over GLX, over EGL it does.
+          SDL_VIDEO_FORCE_EGL: '1'
         run: >-
           mvn --batch-mode --no-transfer-progress -P${{ inputs.screenshots && 'screenshots' || 'e2e' }} test -pl modules-e2e
           ${{ inputs.tests != '' && format('-Dtest={0} -Dsurefire.failIfNoSpecifiedTests=false', inputs.tests) || '' }}
